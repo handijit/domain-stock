@@ -6,6 +6,12 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-12
+
+### Changed
+
+- The peer `@handijitcom/domain-product` accepts 2.x as well (`^1.0.0 || ^2.0.0`); 2.0 renamed only its custom field columns, which this package does not use. Tests run against 2.0.0.
+
 ## [1.0.0] - 2026-12-12
 
 First release under the `@handijitcom` scope: previously `@handijit/domain-stock` 0.2.0,
@@ -122,6 +128,7 @@ Fixes of the 1.x ledger move. Unpublished.
 
 The stock ledger, extracted from Stok Takip Programı 1.0's engine. Unpublished.
 
+[1.0.1]: https://github.com/handijit/domain-stock/releases/tag/v1.0.1
 [1.0.0]: https://github.com/handijit/domain-stock/releases/tag/v1.0.0
 [0.2.0]: https://github.com/handijit/domain-stock/releases/tag/v0.2.0
 [0.1.1]: https://github.com/handijit/domain-stock/releases/tag/v0.1.1

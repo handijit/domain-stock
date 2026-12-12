@@ -63,7 +63,7 @@ const build = () => {
       name,
       sortKeyTr(name),
       unit("adet"),
-      productSearchText({ code, name, brand: "", ozel_search: "" })
+      productSearchText({ code, name, brand: "", custom_search: "" })
     );
     variant.run(variantId, at, at, productId, code, uniqueKey(code));
     variants.push(variantId);
