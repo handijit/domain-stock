@@ -301,11 +301,26 @@ describe("a card that keeps no stock", () => {
   it("moves nothing for a service or goods the program does not count", () => {
     t = openStock();
     const main = t.warehouse("MRK");
-    const labour = t.product("ISC", { kind: "service" });
+    const service = t.product("HZM", { kind: "service" });
+    const labour = t.product("ISC", { kind: "labor" });
     const bag = t.product("POSET", { trackStock: false });
     expect(() =>
-      t!.move({ variantId: labour.variantId, warehouseId: main })
+      t!.move({ variantId: service.variantId, warehouseId: main })
     ).toThrow(STOCK_TEXTS.moves.service);
+    expect(() =>
+      t!.move({ variantId: labour.variantId, warehouseId: main })
+    ).toThrow(STOCK_TEXTS.moves.labor);
+    expect(() =>
+      t!.stock.post(doc("0lab"), [
+        {
+          variantId: labour.variantId,
+          warehouseId: main,
+          direction: 1,
+          quantity: units(1),
+          kind: "receipt",
+        },
+      ])
+    ).toThrow(STOCK_TEXTS.moves.labor);
     expect(() =>
       t!.move({ variantId: bag.variantId, warehouseId: main })
     ).toThrow(

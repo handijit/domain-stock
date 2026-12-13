@@ -6,6 +6,13 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-13
+
+### Fixed
+
+- A labour card (`@handijitcom/domain-product` 2.2 `labor` kind) keeps no stock like a service card: it is left
+  out of the stock lists and slow movers, and a move or posting for it is refused with "İşçilik kartının stoğu olmaz.".
+
 ## [1.1.0] - 2026-12-13
 
 ### Added

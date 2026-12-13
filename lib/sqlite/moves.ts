@@ -156,6 +156,7 @@ const createLocationMove = (x: Internals, ledger: Ledger) => {
       const facts = x.variantFacts(input.variantId);
       if (facts === undefined) x.fail("NOT_FOUND", tm.productMissing);
       if (facts.kind === "service") refuse("variantId", tm.service);
+      if (facts.kind === "labor") refuse("variantId", tm.labor);
       if (!Number.isSafeInteger(input.quantity) || input.quantity <= 0)
         refuse("quantity", tm.quantity);
       if (input.fromLocationId === input.toLocationId)

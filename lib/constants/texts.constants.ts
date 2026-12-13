@@ -31,6 +31,7 @@ const STOCK_TEXTS = {
     productMissing:
       "Ürün bulunamadı; silinmiş olabilir. Listeyi yenileyip yeniden seçin.",
     service: "Hizmet kartının stoğu olmaz.",
+    labor: "İşçilik kartının stoğu olmaz.",
     sameLocation: "Hedef raf, ürünün durduğu raftan farklı olmalı.",
     passive: "{code} rafı pasif; önce rafı etkinleştirin.",
     serialRequired: "Taşınacak seri numarasını girin.",

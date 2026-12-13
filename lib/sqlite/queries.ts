@@ -122,12 +122,12 @@ type Queries = {
 };
 
 const createQueries = (x: Internals): Queries => {
-  /** The product conditions (search, group, never a service card) over `p`. */
+  /** The product conditions (search, group, never a service or labour card) over `p`. */
   const productFilter = (
     input: StatusQueryInput
   ): { where: string[]; params: SqlValue[] } => {
     const where = [
-      "p.kind <> 'service'",
+      "p.kind NOT IN ('service', 'labor')",
       "p.deleted_at IS NULL",
       "v.deleted_at IS NULL",
     ];
@@ -612,7 +612,7 @@ const createQueries = (x: Internals): Queries => {
        FROM h JOIN product_variant v ON v.id = h.variant_id JOIN product_product p ON p.id = v.product_id
        LEFT JOIN stock_item_cost c ON c.variant_id = h.variant_id
        LEFT JOIN o ON o.variant_id = h.variant_id LEFT JOIN i ON i.variant_id = h.variant_id
-       WHERE (o.d IS NULL OR o.d < ?) AND p.kind <> 'service'
+       WHERE (o.d IS NULL OR o.d < ?) AND p.kind NOT IN ('service', 'labor')
        ORDER BY o.d IS NOT NULL, o.d, h.q * COALESCE(c.avg_cost, 0) DESC, p.name_sort, h.variant_id`,
       ...scoped,
       ...(filtered

@@ -294,7 +294,9 @@ const createLedger = (x: Internals, derived: Derived): Ledger => {
         "INVALID",
         facts.kind === "service"
           ? texts.moves.service
-          : fillText(texts.ledger.untracked, { name: facts.name }),
+          : facts.kind === "labor"
+            ? texts.moves.labor
+            : fillText(texts.ledger.untracked, { name: facts.name }),
         "variantId"
       );
     // A serial-tracked item moves by its serial numbers, a lot-tracked one by its lots; a

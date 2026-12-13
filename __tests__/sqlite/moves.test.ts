@@ -242,6 +242,7 @@ describe("locations.move", () => {
       status: "passive",
     });
     const service = t.product("HZM", { kind: "service" });
+    const labour = t.product("ISC", { kind: "labor" });
     expect(
       refusal(() => move({ variantId, toLocationId: a1 })).fields[0]?.field
     ).toBe("toLocationId");
@@ -265,6 +266,9 @@ describe("locations.move", () => {
     expect(
       refusal(() => move({ variantId: service.variantId })).fields[0]?.field
     ).toBe("variantId");
+    expect(refusal(() => move({ variantId: labour.variantId })).fields).toEqual(
+      [{ field: "variantId", message: "İşçilik kartının stoğu olmaz." }]
+    );
     expect(
       refusal(() => move({ variantId: "0193a3c4-7e21-7a3b-9c4d-0000000000ff" }))
         .code
