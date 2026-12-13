@@ -15,6 +15,7 @@ import { sortKeyTr } from "@handijitcom/tr";
 import { SEED_REASONS, VIRTUAL_WAREHOUSES } from "@handijitcom/domain-stock";
 
 import { SEED_IDS } from "./fixed-ids";
+import { STOCK_TABLES } from "./tables";
 
 /**
  * The module's tables (data contract 1.1, stock extraction §3.2; declared in `STOCK_TABLES`).
@@ -335,7 +336,22 @@ const migrateStockSchema = (
 const stockSchemaVersion = (db: SqlConnection): number =>
   moduleSchemaVersion(db, "stock");
 
+/**
+ * The module as an engine's migration chain takes it (`@handijitcom/engine-kit`'s
+ * `defineEngineModule`, ORTAK §8): every engine declares it from here, so its name, layer, tables
+ * and steps never drift between engines. Its tables reference `product`'s (`product_product`,
+ * `product_variant`, `product_unit`), which migrate first (`after`).
+ */
+const STOCK_MODULE = Object.freeze({
+  name: "stock",
+  layer: "domain",
+  tables: Object.freeze(Object.values(STOCK_TABLES)),
+  steps: STOCK_SCHEMA_STEPS,
+  after: Object.freeze(["product"]),
+} as const);
+
 export {
+  STOCK_MODULE,
   migrateStockSchema,
   STOCK_SCHEMA_STEPS,
   STOCK_SCHEMA_SQL,

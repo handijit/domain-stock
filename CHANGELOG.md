@@ -6,6 +6,13 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-13
+
+### Added
+
+- `STOCK_MODULE` from `/sqlite`: the module (`stock`) for `@handijitcom/engine-kit`'s migration
+  chain, so an engine declares it without an adapter, after `product`.
+
 ## [1.0.1] - 2026-12-12
 
 ### Changed
@@ -128,6 +135,7 @@ Fixes of the 1.x ledger move. Unpublished.
 
 The stock ledger, extracted from Stok Takip Programı 1.0's engine. Unpublished.
 
+[1.1.0]: https://github.com/handijit/domain-stock/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/handijit/domain-stock/releases/tag/v1.0.1
 [1.0.0]: https://github.com/handijit/domain-stock/releases/tag/v1.0.0
 [0.2.0]: https://github.com/handijit/domain-stock/releases/tag/v0.2.0

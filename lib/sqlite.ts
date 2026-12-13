@@ -12,6 +12,7 @@ import type {
   StatusTotals,
 } from "./sqlite/queries";
 import {
+  STOCK_MODULE,
   migrateStockSchema,
   STOCK_SCHEMA_SQL,
   STOCK_SCHEMA_STEPS,
@@ -23,6 +24,7 @@ import type { StockService, StockServiceOptions } from "./sqlite/service";
 import { STOCK_TABLES } from "./sqlite/tables";
 
 export {
+  STOCK_MODULE,
   createStockService,
   migrateStockSchema,
   SEED_IDS,

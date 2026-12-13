@@ -141,6 +141,10 @@ stock.post(
 stock.reverse(receipt); // refused if it would take stock below zero under the policy
 ```
 
+For an engine's migration chain, `STOCK_MODULE` (same entry) declares the module as
+`@handijitcom/engine-kit`'s `defineEngineModule` takes it: `stock`, layer `domain`, its tables and
+steps, after `product`.
+
 ## Tables
 
 Class (data contract §2): **A** main, **D** ledger, **T** derived, **Y** auxiliary.
