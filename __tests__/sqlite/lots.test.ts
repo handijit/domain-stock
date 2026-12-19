@@ -111,7 +111,7 @@ describe("lots", () => {
     ).toBe("NOT_FOUND");
   });
 
-  it("[S3] quarantines the use-by lots whose date has passed, once", () => {
+  it("quarantines the use-by lots whose date has passed, once", () => {
     const { productId } = t.product("SUT", {
       tracking: "lot",
       expiryKind: "use_by",
@@ -466,7 +466,7 @@ describe("serial numbers", () => {
     });
   });
 
-  it("[S4] refuses a serial number in stock in another variant of the product, an IMEI in any IMEI product", () => {
+  it("refuses a serial number in stock in another variant of the product, an IMEI in any IMEI product", () => {
     const main = t.warehouse("MRK");
     const color = t.card.axes.list().find((axis) => axis.name === "Renk")!;
     const { productId } = t.product("MKN", {

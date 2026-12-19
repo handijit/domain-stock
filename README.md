@@ -270,9 +270,8 @@ stock does not fit it; a product, variant or product unit with movements is not 
   ("Lot izlenen üründe lot numarası zorunludur."), `INVALID` on that field otherwise. A reversal
   copies the movement it undoes. Then the batch is checked: a serial number below zero somewhere
   or in stock twice is `INVALID`.
-- **Negative stock** (the rule; the service engine's K-6 and the owner's decision of 12 December
-  2026). A key or a warehouse total the batch takes below zero is refused with the data
-  contract's `BLOCKED` and `details.reason` `"negative_stock"`, with `details.shortages` and
+- **Negative stock.** A key or a warehouse total the batch takes below zero is refused with the
+  data contract's `BLOCKED` and `details.reason` `"negative_stock"`, with `details.shortages` and
   `details.confirmable`; nothing is written then. An ordinary item follows the policy: `forbid`
   (the package's default) refuses, `warn` refuses until the user confirms (`confirmable: true`,
   then `allowNegative`), `allow` writes. The engine installs `warn`, so a part issue goes below
@@ -323,7 +322,7 @@ stock does not fit it; a product, variant or product unit with movements is not 
 
 ## Migrating from @handijit/domain-stock
 
-1.0.0 is 0.2.0 under the `@handijitcom` scope with the owner's decisions taken before the first
+1.0.0 is 0.2.0 under the `@handijitcom` scope with the changes made before the first
 release. An archive build and this one were run side by side on 42,021 random calls of the pure
 functions and 300 random scenario scripts on SQLite (about 80,000 service calls, names mapped);
 every difference is one of these:

@@ -215,7 +215,7 @@ describe("1.0.0", () => {
   });
 });
 
-describe("1.0.0, the owner's decisions of 12 December 2026", () => {
+describe("1.0.0 rules", () => {
   test("a serial-tracked movement without its serial number, or a lot-tracked one without its lot, was written", () => {
     t = openStock();
     const main = t.warehouse("MRK");
@@ -284,7 +284,7 @@ describe("1.0.0, the owner's decisions of 12 December 2026", () => {
       reason: "negative_stock",
       confirmable: true,
     });
-    // K-6: an ordinary item goes below zero once the user confirms; a lot never does.
+    // Under `warn` an ordinary item goes below zero once the user confirms; a lot never does.
     t.stock.post(
       doc(9),
       [

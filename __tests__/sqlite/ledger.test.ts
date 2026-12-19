@@ -33,7 +33,7 @@ const thrown = (work: () => unknown): Error => {
 };
 
 describe("stock ledger: the acceptance scenarios of the engine specification (§15)", () => {
-  it("[S1] keeps the unit a receipt was entered in beside its base quantity, and values the stock", () => {
+  it("keeps the unit a receipt was entered in beside its base quantity, and values the stock", () => {
     const main = t.warehouse("MRK");
     const { productId, variantId } = t.product("P1", {
       units: [{ unitId: unit("koli"), factor: units(12) }],
@@ -83,7 +83,7 @@ describe("stock ledger: the acceptance scenarios of the engine specification (§
     });
   });
 
-  it("[S2] keeps every size and colour of a product as its own stock item", () => {
+  it("keeps every size and colour of a product as its own stock item", () => {
     const main = t.warehouse("MRK");
     const axes = t.card.axes.list();
     const size = axes.find((axis) => axis.name === "Beden")!;
@@ -126,7 +126,7 @@ describe("stock ledger: the acceptance scenarios of the engine specification (§
     expect(t.onHand(detail.variants[0]!.id, main)).toBe(units(2));
   });
 
-  it("[S3] issues the lot that expires first and never an expired use-by lot", () => {
+  it("issues the lot that expires first and never an expired use-by lot", () => {
     const main = t.warehouse("MRK");
     const { productId, variantId } = t.product("MLK", {
       tracking: "lot",
@@ -194,7 +194,7 @@ describe("stock ledger: the acceptance scenarios of the engine specification (§
     ).toEqual([{ locationId: null, lotId: lots[2], quantity: units(10) }]);
   });
 
-  it("[S3] asks for the lot number", () => {
+  it("asks for the lot number", () => {
     const { productId } = t.product("MLK", {
       tracking: "lot",
       expiryKind: "best_before",
@@ -241,7 +241,7 @@ describe("stock ledger: the acceptance scenarios of the engine specification (§
     expect(t.onHand(variantId, other)).toBe(0);
   });
 
-  it("[S4] tracks serial numbers one by one", () => {
+  it("tracks serial numbers one by one", () => {
     const main = t.warehouse("MRK");
     const { variantId } = t.product("PHONE", { tracking: "serial" });
     const numbers = Array.from(
@@ -309,7 +309,7 @@ describe("stock ledger: the acceptance scenarios of the engine specification (§
     );
   });
 
-  it("[S5] keeps a transfer on the road until it is received, and writes off a shortfall", () => {
+  it("keeps a transfer on the road until it is received, and writes off a shortfall", () => {
     const a = t.warehouse("A");
     const b = t.warehouse("B");
     const transit = virtualWarehouseId("transit");
@@ -534,7 +534,7 @@ describe("stock ledger: the acceptance scenarios of the engine specification (§
     expect(t.stock.averageCost(variantId)).toBe(lira(15));
   });
 
-  it("[S11] cancels with reversing movements and the ledger always matches the balances", () => {
+  it("cancels with reversing movements and the ledger always matches the balances", () => {
     const main = t.warehouse("MRK");
     const other = t.warehouse("DGR");
     const { variantId } = t.product("X");
