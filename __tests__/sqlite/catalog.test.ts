@@ -91,7 +91,6 @@ describe("warehouses", () => {
       isRemote: false,
     });
     expect(t.stock.warehouses.get(a)?.isRemote).toBe(false);
-    expect(t.stock.warehouses.countActive()).toBe(2);
     expect(t.stock.warehouses.get(b)?.name).toBe("Şube");
     expect(
       t.stock.warehouses.get("0193a3c4-7e21-7a3b-9c4d-0000000000ff")

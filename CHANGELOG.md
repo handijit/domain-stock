@@ -6,6 +6,13 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-19
+
+### Removed
+
+- **Breaking:** `warehouses.countActive()`. It counted the active warehouses for a trial
+  limit; the license-key model (D43) has no trial and no limits.
+
 ## [1.1.1] - 2026-12-13
 
 ### Fixed

@@ -105,7 +105,6 @@ type Catalog = {
     readonly save: (input: WarehouseInput) => WarehouseId;
     readonly remove: (id: WarehouseId) => void;
     readonly virtual: (kind: VirtualKind) => WarehouseId;
-    readonly countActive: () => number;
   };
   readonly locations: {
     readonly list: (warehouseId: WarehouseId) => Location[];
@@ -287,14 +286,6 @@ const createCatalog = (x: Internals): Catalog => {
       );
       stores.warehouse.remove(id, row.version);
     });
-
-  /** The active real warehouses (the trial's `depo` counter). */
-  const countActiveWarehouses = (): number =>
-    (
-      x.get<{ n: number }>(
-        "SELECT COUNT(*) AS n FROM stock_warehouse WHERE virtual_kind IS NULL AND status = 'active' AND deleted_at IS NULL"
-      ) as { n: number }
-    ).n;
 
   // ----------------------------------------------------------------------- locations ---
 
@@ -712,7 +703,6 @@ const createCatalog = (x: Internals): Catalog => {
       save: saveWarehouse,
       remove: removeWarehouse,
       virtual,
-      countActive: countActiveWarehouses,
     },
     locations: {
       list: listLocations,
