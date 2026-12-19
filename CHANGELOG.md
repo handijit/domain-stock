@@ -6,6 +6,14 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-19
+
+### Fixed
+
+- The `@handijitcom/domain-product` peer range accepts 3.x. Its 3.0.0 only removed
+  `products.countActive()`, which this package does not use; a program on domain-product 3 (D43)
+  no longer meets a peer conflict on install.
+
 ## [2.0.0] - 2026-12-19
 
 ### Removed
