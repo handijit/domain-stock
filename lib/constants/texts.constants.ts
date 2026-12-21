@@ -119,6 +119,34 @@ const STOCK_TEXTS = {
       "{sku} seçeneğinin hareketi var; silmek yerine pasif yapın.",
     removeUnitMoved: "Hareketlerde kullanılan bir birim kaldırılamaz.",
   },
+  goods: {
+    serialCount: "Seri takibinde her adet için bir seri no yazın.",
+    serialRepeated: "{serial} seri numarası bu girişte iki kez yazılmış.",
+    lotRequired: "Lot takibinde lot numarasını yazın.",
+    expiryRequired: "{lot} lotunun son kullanma tarihini yazın.",
+    expiryDiffers:
+      "{lot} lotunun son kullanma tarihi {date} olarak kayıtlı. Tarihi düzeltin ya da başka bir lot numarası yazın.",
+  },
+  // `{Item}`, `{item}`, `{ItemGen}`, `{itemGen}`: the card in the program's word (`StockTerm`).
+  items: {
+    notFound:
+      "{Item} bulunamadı; silinmiş olabilir. Listeyi yenileyip yeniden seçin.",
+    notStocked:
+      "Bu kayıtta stok tutulmuyor; hizmet ve işçilikte de stok olmaz.",
+    tracked: "Seri ya da lot izlenen {item} stoğa mal kabulle girer.",
+    supplierMissing:
+      "Tedarikçi bulunamadı; silinmiş olabilir. Listeyi yenileyip yeniden seçin.",
+  },
+  labels: {
+    itemTitle: "{Item} etiketi",
+    shelfTitle: "Raf etiketi",
+    shelfMissing:
+      "{ItemGen} raf yeri yok; önce Stok ayarları'ndan raf yerini yazın.",
+    code: "Kod etikete basılamıyor: yalnız Latin harf, rakam ve işaret olabilir.",
+    count: "Etiket sayısı 1 ile 500 arasında olmalı.",
+    shelfItems: "{count} {item}",
+    shelfWhere: "{block} bloğu · {shelf}. raf · {bin}. göz",
+  },
 } as const;
 
 /** The module's sentences. */

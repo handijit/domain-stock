@@ -1,6 +1,8 @@
 // The pure entry: loads anywhere (main, the data process, a preload, a page). The list below IS
 // the entry's public contract; this file holds no logic.
 import { SERIAL_FORMAT_RULES } from "./constants/serial-format-rules.constants";
+import { STOCK_TERMS } from "./constants/terms.constants";
+import type { StockTerm } from "./constants/terms.constants";
 import {
   ACCOUNT_TYPE,
   COSTED_INBOUND_KINDS,
@@ -41,7 +43,9 @@ import isStockError from "./modules/is-stock-error";
 import isValidImei from "./modules/is-valid-imei";
 import mergeStockTexts from "./modules/merge-stock-texts";
 import reviveStockError from "./modules/revive-stock-error";
+import shelfWords from "./modules/shelf-words";
 import stockValue from "./modules/stock-value";
+import termValues from "./modules/term-values";
 import type { Refuse, StockEvent, StockEventType } from "./types/events";
 import type {
   ItemPolicyId,
@@ -104,6 +108,20 @@ import type {
   Warehouse,
   WarehouseKind,
 } from "./types/model";
+import type {
+  GoodsLineInput,
+  GoodsReceipt,
+  GoodsReceiptInput,
+  StockDocument,
+  StockDocumentQuery,
+  StockItemEntryInput,
+  StockItemMovement,
+  StockItemMovementPage,
+  StockItemMovementQuery,
+  StockItemSettingsInput,
+  StockItemView,
+  StockLabel,
+} from "./types/stock-item";
 
 export {
   ACCOUNT_TYPE,
@@ -117,8 +135,8 @@ export {
   imeiMessage,
   imeiProblem,
   invalidFields,
-  ISSUABLE_LOT_STATUSES,
   isStockError,
+  ISSUABLE_LOT_STATUSES,
   isValidImei,
   LOCATION_KINDS,
   LOT_STATUSES,
@@ -132,10 +150,13 @@ export {
   SEED_REASONS,
   SERIAL_FORMAT_RULES,
   SERIAL_STATUSES,
+  shelfWords,
   STATUSES,
+  STOCK_TERMS,
   STOCK_TEXTS,
   StockError,
   stockValue,
+  termValues,
   UNSELLABLE_LOCATION_KINDS,
   VIRTUAL_KINDS,
   VIRTUAL_WAREHOUSES,
@@ -147,6 +168,9 @@ export type {
   AllocationPart,
   BuiltinMovementKind,
   Cursor,
+  GoodsLineInput,
+  GoodsReceipt,
+  GoodsReceiptInput,
   ImeiProblem,
   ItemPolicy,
   ItemPolicyId,
@@ -193,9 +217,19 @@ export type {
   StatusGroupBy,
   StatusQueryInput,
   StatusSort,
+  StockDocument,
+  StockDocumentQuery,
   StockErrorCode,
   StockEvent,
   StockEventType,
+  StockItemEntryInput,
+  StockItemMovement,
+  StockItemMovementPage,
+  StockItemMovementQuery,
+  StockItemSettingsInput,
+  StockItemView,
+  StockLabel,
+  StockTerm,
   StockTextOverrides,
   StockTexts,
   VerifyResult,

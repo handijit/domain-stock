@@ -6,6 +6,33 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-22
+
+### Added
+
+- `goods` on the service: `check(lines)` and `receive({ source, date?, lines })`, the stock half of
+  a goods receipt. Serial numbers, lots and expiry dates are checked together, each refusal under
+  its line's field; a lot given another expiry date than it has is refused instead of the new date
+  being lost.
+- `stockItem` from `/sqlite`: a card's stock page (`view`, `movements`, `settings`, `enter`), its
+  50×30 and shelf 100×50 labels (`itemLabel`, `shelfLabel`), and a list's `onHand` and
+  `belowCritical`. Documents, orders, suppliers and what follows an entry come in as functions; the
+  card's word as a `StockTerm`.
+- The `/react` entry: `StockItemPage` and its parts and dialogs, `STOCK_ITEM_TEXTS`,
+  `StockItemTextsProvider`, `useStockItemTexts`.
+- `STOCK_TERMS`, `termValues`, `shelfWords`; the text groups `goods`, `items` and `labels`; the
+  refusal code `WRONG_STATUS`.
+
+### Changed
+
+- New peer `@handijitcom/barcode` ^2.1.0 (`/sqlite` lays the labels out with it); optional peers of
+  `/react`: `@handijitcom/app-kit` ^7.1.0, `@handijitcom/ui` ^4.14.0, `react` ^19.
+
+### Fixed
+
+- A card or a variant whose every movement was reversed can be removed, so an import of cards with
+  opening stock is taken back whole. One with a movement that stands is still refused.
+
 ## [2.0.1] - 2026-12-19
 
 ### Fixed

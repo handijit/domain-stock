@@ -19,9 +19,21 @@ const PEERS = [
 // its published name.
 const ALLOWED = {
   index: ["@handijitcom/data", "@handijitcom/decimal"],
-  sqlite: [...PEERS, "@handijitcom/domain-stock"],
+  sqlite: [...PEERS, "@handijitcom/barcode", "@handijitcom/domain-stock"],
+  react: [
+    "react",
+    "react/jsx-runtime",
+    "@handijitcom/app-kit",
+    "@handijitcom/app-kit/react",
+    "@handijitcom/data",
+    "@handijitcom/domain-stock",
+    "@handijitcom/ui",
+  ],
   testing: ["@handijitcom/domain-stock"],
 };
+
+// Entries that load React (and so need the peers a page has) are not loaded here.
+const LOADED = ["index", "sqlite", "testing"];
 
 // Statements only, at the start of a line as Rollup writes them: a comment that mentions
 // `from "@handijitcom/data/sqlite"` is no import.
@@ -68,7 +80,7 @@ for (const [entry, allowed] of Object.entries(ALLOWED)) {
 // Same names from both formats. The entries import each other by the package's own name, which
 // resolves to this package's build (self-reference through "exports").
 const require = createRequire(import.meta.url);
-for (const entry of Object.keys(ALLOWED)) {
+for (const entry of LOADED) {
   const esmNames = Object.keys(
     await import(pathToFileURL(`build/${entry}.mjs`).href)
   ).sort();

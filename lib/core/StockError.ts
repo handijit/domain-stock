@@ -3,10 +3,12 @@ import type { ServiceErrorOptions } from "@handijitcom/data";
 
 /**
  * Why an operation was refused, in the data contract's codes (§10): `INVALID`, `NOT_FOUND`,
- * `CONFLICT`, and `BLOCKED` for a write that would take stock below zero (`details.reason`
+ * `CONFLICT`, `WRONG_STATUS` for what the card's kind does not take (stock of a card that keeps
+ * none), and `BLOCKED` for a write that would take stock below zero (`details.reason`
  * `"negative_stock"`, with the shortages and whether the user may confirm them).
  */
-type StockErrorCode = "INVALID" | "NOT_FOUND" | "CONFLICT" | "BLOCKED";
+type StockErrorCode =
+  "INVALID" | "NOT_FOUND" | "CONFLICT" | "WRONG_STATUS" | "BLOCKED";
 
 /**
  * A refusal with a sentence for the user (`message`, Turkish by default, from the program's

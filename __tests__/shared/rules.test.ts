@@ -13,8 +13,11 @@ import {
   MOVEMENT_KINDS,
   mergeStockTexts,
   SERIAL_FORMAT_RULES,
+  shelfWords,
+  STOCK_TERMS,
   STOCK_TEXTS,
   stockValue,
+  termValues,
 } from "../../lib/index";
 import type { Price4, Qty4 } from "@handijitcom/decimal";
 
@@ -127,5 +130,22 @@ describe("allocationKey", () => {
   test("should join a variant, a location and a lot, empty for none", () => {
     expect(allocationKey("v", null, null)).toBe("v::");
     expect(allocationKey("v", "l", "t")).toBe("v:l:t");
+  });
+});
+
+describe("shelfWords and termValues", () => {
+  test("should say a shelf code in words, and leave any other alone", () => {
+    const where = STOCK_TEXTS.labels.shelfWhere;
+    expect(shelfWords("Ç-03-2", where)).toBe("Ç bloğu · 3. raf · 2. göz");
+    expect(shelfWords("Vitrin", where)).toBeNull();
+  });
+
+  test("should give the card's word at a sentence's head and inside it", () => {
+    expect(termValues(STOCK_TERMS.product)).toEqual({
+      Item: "Ürün",
+      item: "ürün",
+      ItemGen: "Ürünün",
+      itemGen: "ürünün",
+    });
   });
 });

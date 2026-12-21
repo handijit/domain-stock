@@ -3,7 +3,7 @@
 # package, installs the tarball into an empty project with its peers, and loads every entry by
 # its published name as an ES module and as CommonJS, then runs real work through each: the IMEI
 # check, a migrated file with a receipt, a sale and its reversal, the ledger checked against its
-# balances, and the test helpers. Run it after `npm run build`. Network access is needed for the
+# balances, a goods receipt and a card's stock page and label, and the test helpers. Run it after `npm run build`. Network access is needed for the
 # peers.
 set -e
 
@@ -14,9 +14,9 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"; rm -f "$TARBALL"' EXIT
 cd "$WORK"
 npm init -y >/dev/null
-npm install --ignore-scripts --no-audit --no-fund --loglevel=error \
-  "$TARBALL" "@handijitcom/data@^2.0.0" "@handijitcom/date@^1.0.0" "@handijitcom/decimal@^1.0.0" \
-  "@handijitcom/domain-product@^1.0.0" "@handijitcom/tr@^1.1.0"
+npx --prefix "$ROOT" handijit-smoke-install "$ROOT" --tarball "$TARBALL" @handijitcom/app-kit \
+  @handijitcom/barcode @handijitcom/data @handijitcom/date @handijitcom/decimal \
+  @handijitcom/domain-product @handijitcom/tr @handijitcom/ui react react-dom
 
 cat > esm.mjs <<'JS'
 import { DatabaseSync } from "node:sqlite";
@@ -25,7 +25,8 @@ import { createDataContext, migrateDataTables } from "@handijitcom/data/sqlite";
 import { createProductService, migrateProductSchema } from "@handijitcom/domain-product/sqlite";
 import { productInput } from "@handijitcom/domain-product/testing";
 import { isStockError, isValidImei } from "@handijitcom/domain-stock";
-import { createStockService, migrateStockSchema } from "@handijitcom/domain-stock/sqlite";
+import { StockItemPage } from "@handijitcom/domain-stock/react";
+import { createStockService, migrateStockSchema, stockItem } from "@handijitcom/domain-stock/sqlite";
 import { ledgerInvariants } from "@handijitcom/domain-stock/testing";
 
 if (!isValidImei("490154203237518") || isValidImei("490154203237519"))
@@ -60,8 +61,20 @@ if (
   ledgerInvariants(db, () => stock.verify(false), { forbid: true }).length !== 0
 )
   throw new Error("ESM: the sqlite and testing entries are broken");
+stock.goods.receive({
+  source: { type: "commercialdocument.document", id: "0193a3c4-7e21-7a3b-9c4d-000000000002" },
+  lines: [{ variantId, warehouseId, quantity: 10_000, unitCost: 100_000 }],
+});
+const items = stockItem(context, card, stock, { warehouse: () => warehouseId });
+items.settings({ product: productId, shelf: "A-01" });
+if (
+  items.view({ product: productId }).stock.onHand !== 60_000 ||
+  !items.shelfLabel({ product: productId }).html.includes("A-01") ||
+  typeof StockItemPage !== "function"
+)
+  throw new Error("ESM: the goods receipt, the stock item or the react entry is broken");
 db.close();
-console.log("@handijitcom/domain-stock and its /sqlite, /testing entries: ESM OK");
+console.log("@handijitcom/domain-stock and its /sqlite, /react, /testing entries: ESM OK");
 JS
 
 cat > cjs.cjs <<'JS'
@@ -70,6 +83,7 @@ const { createDataContext, migrateDataTables } = require("@handijitcom/data/sqli
 const { migrateProductSchema } = require("@handijitcom/domain-product/sqlite");
 const { averageIn, StockError } = require("@handijitcom/domain-stock");
 const { createStockService, migrateStockSchema, STOCK_SCHEMA_VERSION, virtualWarehouseId } = require("@handijitcom/domain-stock/sqlite");
+const { STOCK_ITEM_TEXTS } = require("@handijitcom/domain-stock/react");
 const { seededRandom } = require("@handijitcom/domain-stock/testing");
 
 if (averageIn(100_000, 100_000, 100_000, 200_000) !== 150_000 || new StockError("x", "INVALID").name !== "StockError")
@@ -82,10 +96,11 @@ const stock = createStockService(createDataContext(db));
 if (
   stock.warehouses.list({ includeVirtual: true }).length !== 4 ||
   stock.warehouses.virtual("transit") !== virtualWarehouseId("transit") ||
+  STOCK_ITEM_TEXTS.head.enter !== "Stok girişi" ||
   seededRandom(7)() !== seededRandom(7)()
 )
-  throw new Error("CJS: the sqlite and testing entries are broken");
-console.log("@handijitcom/domain-stock and its /sqlite, /testing entries: CJS OK");
+  throw new Error("CJS: the sqlite, react and testing entries are broken");
+console.log("@handijitcom/domain-stock and its /sqlite, /react, /testing entries: CJS OK");
 JS
 
 node esm.mjs

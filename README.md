@@ -14,7 +14,8 @@ numbers** (IMEI included), an append-only **movement ledger** with reversing row
 summaries** kept in the movement's own transaction, **reservations**, the **weighted average
 cost** with its reversal rule, the **negative stock policy**, what may be **sold**, issue
 **allocation** (FEFO, FIFO, free), **reorder settings** (the critical level) per warehouse, the
-**count core**, keyset stock **queries** and a randomized **invariant checker**. It is the
+**count core**, keyset stock **queries**, a **goods receipt**'s stock half, a card's **stock page** with
+its **labels** (functions and screens) and a randomized **invariant checker**. It is the
 service engine's `parts` module's ledger (engine-service-and-work-order §2, §3.2): depot, vehicle
 depot, reservation, transfer, serial and lot, critical level.
 
@@ -24,12 +25,14 @@ depot, reservation, transfer, serial and lot, critical level.
   and reason names unique among live rows by their folded keys, never `COLLATE NOCASE`. A
   movement is never changed: a mistake is undone by a reversing row. The derived tables are never
   synced and are rebuilt from the ledger at will.
-- **No dependencies.** Peers: `@handijitcom/data`, `@handijitcom/date`, `@handijitcom/decimal`,
-  `@handijitcom/domain-product`, `@handijitcom/tr`.
-- **Three entries by environment**: `@handijitcom/domain-stock` (pure: ids, model, inputs, closed
+- **No dependencies.** Peers: `@handijitcom/barcode`, `@handijitcom/data`, `@handijitcom/date`,
+  `@handijitcom/decimal`, `@handijitcom/domain-product`, `@handijitcom/tr`; for `/react` alone
+  (optional) `@handijitcom/app-kit`, `@handijitcom/ui`, `react`.
+- **Four entries by environment**: `@handijitcom/domain-stock` (pure: ids, model, inputs, closed
   lists, the shipped rows, `StockError`, the sentences, the average cost and its reversal, a stock
   value, the IMEI check), `@handijitcom/domain-stock/sqlite` (tables, migration, the service face;
-  no Node import of its own, the connection comes with the host's data context) and
+  no Node import of its own, the connection comes with the host's data context),
+  `@handijitcom/domain-stock/react` (a card's stock page, its dialogs) and
   `@handijitcom/domain-stock/testing` (`ledgerInvariants`, every promise of the ledger checked
   with SQL of its own, and a seeded generator).
 - **Behaviour of Stok Takip 1.0, kept**: the ledger's post and reversal with its average rules,
@@ -38,10 +41,10 @@ depot, reservation, transfer, serial and lot, critical level.
   issue, the quarantine of expired use-by lots, the summaries and the daily table, `verify` with
   repair. 1.0's ledger tests are ported at the ledger's level, and 1.0's randomized invariant test
   runs against the package.
-- **141 tests, 100 % coverage** of statements, branches, functions and lines, on real SQLite;
+- **183 tests, 100 % coverage** of statements, branches, functions and lines, on real SQLite;
   seeded random worlds checked by `ledgerInvariants` after every step under each policy; the
   packed tarball installed and run in a clean project (ES modules and CommonJS).
-- **Size** (gzip, unminified ESM): 6.6 kB pure, 37.3 kB `sqlite`, 3.4 kB `testing`.
+- **Size** (gzip, unminified ESM): 7.4 kB pure, 42.4 kB `sqlite`, 8.5 kB `react`, 3.4 kB `testing`.
 
 ## Table of contents
 
@@ -63,18 +66,19 @@ depot, reservation, transfer, serial and lot, critical level.
 
 ## Requirements
 
-| Entry                               | Runs in                                 | Needs                                                                                                                                           |
-| ----------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@handijitcom/domain-stock`         | anywhere (main, data process, renderer) | `@handijitcom/data` ^2.0.0, `@handijitcom/decimal` ^1.0.0, `@handijitcom/domain-product` ^1.0.0 (types)                                         |
-| `@handijitcom/domain-stock/sqlite`  | the process that owns the database      | the above, `@handijitcom/date` ^1.0.0, `@handijitcom/tr` ^1.1.0; a data context over the program's connection, the card's tables migrated first |
-| `@handijitcom/domain-stock/testing` | a test runner                           | the above                                                                                                                                       |
+| Entry                               | Runs in                                 | Needs                                                                                                                                                                          |
+| ----------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@handijitcom/domain-stock`         | anywhere (main, data process, renderer) | `@handijitcom/data` ^2.0.0, `@handijitcom/decimal` ^1.0.0, `@handijitcom/domain-product` ^1, ^2 or ^3 (types)                                                                  |
+| `@handijitcom/domain-stock/sqlite`  | the process that owns the database      | the above, `@handijitcom/barcode` ^2.1.0, `@handijitcom/date` ^1.0.0, `@handijitcom/tr` ^1.1.0; a data context over the program's connection, the card's tables migrated first |
+| `@handijitcom/domain-stock/react`   | the program's window                    | `@handijitcom/app-kit` ^7.1.0, `@handijitcom/ui` ^4.14.0, `react` ^19 and the first row                                                                                        |
+| `@handijitcom/domain-stock/testing` | a test runner                           | the above                                                                                                                                                                      |
 
 Node.js 24 or later (or Electron's utility process, where node:sqlite works).
 
 ## Installation
 
 ```sh
-npm install @handijitcom/domain-stock @handijitcom/domain-product @handijitcom/data @handijitcom/date @handijitcom/decimal @handijitcom/tr
+npm install @handijitcom/domain-stock @handijitcom/domain-product @handijitcom/barcode @handijitcom/data @handijitcom/date @handijitcom/decimal @handijitcom/tr
 ```
 
 ## Quick start
@@ -141,6 +145,40 @@ stock.post(
 stock.reverse(receipt); // refused if it would take stock below zero under the policy
 ```
 
+A goods receipt and a card's stock page:
+
+```ts
+import { STOCK_TERMS } from "@handijitcom/domain-stock";
+import { stockItem } from "@handijitcom/domain-stock/sqlite";
+
+stock.goods.check(lines); // before the engine makes the document
+const { received } = stock.goods.receive({ source, date, lines });
+
+const items = stockItem(context, product, stock, {
+  warehouse: () => settings.mainWarehouse,
+  term: STOCK_TERMS.part, // "Parça"; default "Ürün"
+  documentOf: (movements) => documentsOf(movements), // Map of movement id → { label, … }
+  onReceived: ({ variantId, warehouseId }) =>
+    retryReservations(variantId, warehouseId),
+  supplierName: (id) => party.accounts.get(id)?.name ?? null,
+  fontCss, // @handijitcom/print's documentFontCss
+});
+const record = productRecord(context, product, { onHand: items.onHand });
+```
+
+```tsx
+import { StockItemPage } from "@handijitcom/domain-stock/react";
+
+<StockItemPage
+  product={id}
+  term={STOCK_TERMS.part}
+  api={api} // the program's channels: view, movements, enter, settings, suppliers, labels
+  back={{ label: "Parça ve stok", onClick: toList }}
+  onOpenDocument={(document) => navigate(document)}
+  onShowLabel={(label) => preview(label)}
+/>;
+```
+
 For an engine's migration chain, `STOCK_MODULE` (same entry) declares the module as
 `@handijitcom/engine-kit`'s `defineEngineModule` takes it: `stock`, layer `domain`, its tables and
 steps, after `product`.
@@ -202,9 +240,10 @@ Closed lists (`WAREHOUSE_KINDS`, `VIRTUAL_KINDS`, `LOCATION_KINDS`, `UNSELLABLE_
 the shipped kinds' rules (`MOVEMENT_KIND_RULES`) and the IMEI's serial format rule
 (`SERIAL_FORMAT_RULES`), shipped rows (`VIRTUAL_WAREHOUSES`, `SEED_REASONS`), `ONE_UNIT`,
 `IMEI_LENGTH`, `ACCOUNT_TYPE`; `StockError` (the data contract's `INVALID`, `NOT_FOUND`,
-`CONFLICT`, `BLOCKED`; data's `ServiceError`), `isStockError`, `reviveStockError`, `invalidFields`;
+`CONFLICT`, `WRONG_STATUS`, `BLOCKED`; data's `ServiceError`), `isStockError`, `reviveStockError`, `invalidFields`;
 `STOCK_TEXTS`, `mergeStockTexts`, `fillText`; `averageIn`, `averageOut`, `stockValue`,
-`imeiProblem`, `imeiMessage`, `isValidImei`, `allocationKey`; the types of ids, model, inputs and
+`imeiProblem`, `imeiMessage`, `isValidImei`, `allocationKey`; `STOCK_TERMS` (what a program calls
+the card), `termValues`, `shelfWords`; the types of ids, model, inputs and
 events.
 
 ### SQLite (`@handijitcom/domain-stock/sqlite`)
@@ -227,12 +266,36 @@ format the card names (`@handijitcom/domain-product`'s `serialFormats`) its chec
 | `serials`    | `get`, `find`, `findInStock(variantId, warehouseId, serialNo)`, `list`, `inboundProblem`, `register`, `recordState`, `locationOf`, `history`, `available`, `reversalConflicts`                                                                                              |
 | ledger       | `post(source, movements, { allowNegative })`, `reverse(source, { allowNegative })`, `reversalShortages`, `reserve`, `release`, `reservation`, `reservations`, `available`, `sellable`, `unsellableLocation`, `onHand`, `averageCost`, `movement`, `movementsOf`, `allocate` |
 | `count`      | `mark`, `isAfter`, `snapshot`, `movementsSince`, `difference`                                                                                                                                                                                                               |
+| `goods`      | `check(lines)`, `receive({ source, date?, lines })`                                                                                                                                                                                                                         |
 | `queries`    | `status` (keyset), `totals`, `movements` (keyset, running balance), `byLot`, `daily`, `slowMovers`                                                                                                                                                                          |
 | upkeep       | `verify(repair)`, `rebuild(variantIds?)`, `onProductEvent`, `movementKind(kind)` (its rule, or null)                                                                                                                                                                        |
+
+`stockItem(context, product, stock, { warehouse, documentOf?, onReceived?, onOrder?, supplierName?, term?, labelCode?, fontCss?, texts? })`
+answers a card's stock page (one variant per card, its first):
+
+| Function                                                           | What                                                                                        |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| `view({ product })`                                                | The card, its stock over the real warehouses, shelf, critical level, supplier, places, lots |
+| `movements({ product, offset?, limit? })`                          | Newest first with their documents, 200 at a time (500 at most), and the total               |
+| `settings({ product, shelf?, critical?, supplier? })`              | Sets what is given, keeps the rest; a new shelf code makes the shelf                        |
+| `enter({ product, quantity, shelf?, note?, warehouse?, source? })` | Stock by hand (`opening`); with a `source`, `reverse(source)` takes it back                 |
+| `itemLabel({ product, count? })`, `shelfLabel({ product })`        | The 50×30 and 100×50 mm labels as `{ title, html, widthMm, heightMm }`                      |
+| `onHand(productIds)`, `belowCritical()`                            | A list's stock column (`productRecord`'s `onHand`) and its critical filter                  |
 
 Also: `migrateStockSchema`, `stockSchemaVersion`, `STOCK_TABLES`, `STOCK_SCHEMA_SQL`,
 `STOCK_SCHEMA_STEPS`, `STOCK_SCHEMA_VERSION`, `virtualWarehouseId`, `seedReasonId`, `SEED_IDS`,
 `SELLABLE_LOCATION_SQL`.
+
+### React (`@handijitcom/domain-stock/react`)
+
+`StockItemPage` is the whole page: Özet, Stok and Hareketler, "Stok girişi", "Stok ayarları" and the
+label dialogs, over an `api` of the program's channels (`StockItemApi`). The program adds its own
+facts (`summary`), `tabs`, `actions` and movement `kinds`, leaves shelves out with
+`hasShelves={false}`, names its `warehouses` when it has several and changes `revision` to have the
+card read again. Its parts stand alone too: `StockItemSummary`, `StockItemStock`,
+`StockItemMovementTable`, `StockEntryDialog`, `StockSettingsDialog`, `ItemLabelDialog`,
+`ShelfLabelDialog`. `StockItemTextsProvider` replaces any word of `STOCK_ITEM_TEXTS`. The screens
+need no stylesheet beyond ui's and app-kit's, and stand inside app-kit's `AppKitProvider`.
 
 ### Testing (`@handijitcom/domain-stock/testing`)
 
@@ -258,7 +321,9 @@ Told inside the write's transaction; `…removing` events carry `refuse`.
 
 `onProductEvent` answers the card's events: a product that moved keeps its base unit and
 tracking; a serial format with a rule (the IMEI, a program's) is refused while a serial number in
-stock does not fit it; a product, variant or product unit with movements is not removed.
+stock does not fit it; a product or a variant is not removed while a movement of it stands (one
+whose every movement was reversed may go, its rows stay in the ledger), a product unit once a
+movement was entered in it.
 
 ## Semantics
 
@@ -278,6 +343,14 @@ stock does not fit it; a product, variant or product unit with movements is not 
   zero with a warning. A lot- or serial-tracked item never goes below zero, whatever the policy
   (`confirmable: false`). A reversal's shortages and a serial number it would put in two places
   (`details.serialConflicts`), and a location move short of stock, are `BLOCKED` the same way.
+- **Goods received.** `goods` says every wrong line at once, `INVALID` on `lines.<n>.serials`,
+  `lines.<n>.lot` or `lines.<n>.expiresOn`: a serial number per unit, none twice and none in stock;
+  a lot for a lot-tracked card, its expiry date when the card expires, never another date than the
+  lot has. Each serial number is a movement of its own; every movement is a `receipt` under the
+  source with the line's `sourceLineId`, on the line's shelf or the card's own.
+- **Stock by hand** costs the card's purchase price without its VAT; a card without a price in lira
+  comes in at the average, which stays as it is. A serial- or lot-tracked card comes in by a goods
+  receipt only.
 - **The average cost.** A costed inflow (`opening`, `receipt`, a program's costed kind) averages
   its cost in over what is held outside the scrap warehouse:
   `(held × average + quantity × cost) / (held + quantity)`, exact, half away from zero; with
@@ -356,14 +429,16 @@ keeps stock now, so the ledger takes its movements.
 
 | File                | Raw       | Gzip     | Brotli   | Gzip budget |
 | ------------------- | --------- | -------- | -------- | ----------- |
-| `build/index.mjs`   | 18.58 kB  | 6.62 kB  | 5.78 kB  | 7.00 kB     |
-| `build/sqlite.mjs`  | 165.68 kB | 37.33 kB | 30.71 kB | 38.50 kB    |
+| `build/index.mjs`   | 21.06 kB  | 7.41 kB  | 6.49 kB  | 7.80 kB     |
+| `build/sqlite.mjs`  | 186.76 kB | 42.42 kB | 34.68 kB | 44.50 kB    |
+| `build/react.mjs`   | 34.72 kB  | 8.45 kB  | 7.49 kB  | 9.30 kB     |
 | `build/testing.mjs` | 11.44 kB  | 3.36 kB  | 2.91 kB  | 3.50 kB     |
 
 | Entry       | ESM                 | CommonJS            | Types                                       |
 | ----------- | ------------------- | ------------------- | ------------------------------------------- |
 | `.`         | `build/index.mjs`   | `build/index.cjs`   | `build/index.d.mts`, `build/index.d.ts`     |
 | `./sqlite`  | `build/sqlite.mjs`  | `build/sqlite.cjs`  | `build/sqlite.d.mts`, `build/sqlite.d.ts`   |
+| `./react`   | `build/react.mjs`   | `build/react.cjs`   | `build/react.d.mts`, `build/react.d.ts`     |
 | `./testing` | `build/testing.mjs` | `build/testing.cjs` | `build/testing.d.mts`, `build/testing.d.ts` |
 
 ## TypeScript

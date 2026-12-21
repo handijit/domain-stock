@@ -8,6 +8,10 @@ const HELD = [...HELD_SERIAL_STATUSES, "reserved"]
   .map((status) => `'${status}'`)
   .join(", ");
 
+/** A movement (alias `m`) that neither was undone nor undoes another. */
+const STANDING =
+  "m.reverses_id IS NULL AND NOT EXISTS (SELECT 1 FROM stock_movement r WHERE r.reverses_id = m.id)";
+
 /**
  * The ledger's answer to the product card's events (stock extraction §5.2, data contract §3.2):
  * the program passes it to `createProductService`'s `onEvent` (through `@handijitcom/engine-kit`'s
@@ -16,7 +20,9 @@ const HELD = [...HELD_SERIAL_STATUSES, "reserved"]
  * - a product that moved keeps its base unit and its tracking (1.x `product.service`);
  * - a serial format with a rule (an IMEI, a program's) is refused while a serial number in stock
  *   does not fit it;
- * - a product, a variant or a product unit with movements is not removed.
+ * - a product or a variant with a movement that stands is not removed: one whose every movement was
+ *   undone (an import's opening stock taken back) may go, its rows stay in the ledger;
+ * - a product unit any movement was entered in is not removed.
  */
 const createProductHooks =
   (x: Internals) =>
@@ -70,13 +76,19 @@ const createProductHooks =
         return;
       }
       case "product.product.removing":
-        if (productMoved(event.productId))
+        if (
+          moved(
+            `SELECT 1 FROM stock_movement m JOIN product_variant v ON v.id = m.variant_id
+             WHERE v.product_id = ? AND ${STANDING}`,
+            event.productId
+          )
+        )
           event.refuse(texts.products.removeMoved);
         return;
       case "product.variant.removing":
         if (
           moved(
-            "SELECT 1 FROM stock_movement WHERE variant_id = ?",
+            `SELECT 1 FROM stock_movement m WHERE m.variant_id = ? AND ${STANDING}`,
             event.variantId
           )
         )

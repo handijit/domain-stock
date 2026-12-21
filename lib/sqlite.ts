@@ -1,5 +1,6 @@
 // The stock ledger over a program's node:sqlite file: table declarations, migrations and the
 // service face. The list below IS the entry's public contract; this file holds no logic.
+import type { Goods } from "./sqlite/goods";
 import type { MovedRow, SnapshotRow } from "./sqlite/count";
 import { SEED_IDS, seedReasonId, virtualWarehouseId } from "./sqlite/fixed-ids";
 import { SELLABLE_LOCATION_SQL } from "./sqlite/ledger";
@@ -21,6 +22,8 @@ import {
 } from "./sqlite/schema";
 import { createStockService } from "./sqlite/service";
 import type { StockService, StockServiceOptions } from "./sqlite/service";
+import { stockItem } from "./sqlite/stock-item";
+import type { StockItem, StockItemOptions } from "./sqlite/stock-item";
 import { STOCK_TABLES } from "./sqlite/tables";
 
 export {
@@ -34,10 +37,12 @@ export {
   STOCK_SCHEMA_STEPS,
   STOCK_SCHEMA_VERSION,
   STOCK_TABLES,
+  stockItem,
   stockSchemaVersion,
   virtualWarehouseId,
 };
 export type {
+  Goods,
   LocationMoveResult,
   MovedRow,
   MovementListRow,
@@ -46,6 +51,8 @@ export type {
   StatusPage,
   StatusRow,
   StatusTotals,
+  StockItem,
+  StockItemOptions,
   StockService,
   StockServiceOptions,
 };

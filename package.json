@@ -1,7 +1,7 @@
 {
   "name": "@handijitcom/domain-stock",
-  "version": "2.0.1",
-  "description": "The one stock ledger of Han Dijit desktop programs on the data contract: warehouses (vehicles and four virtual ones), a location tree, lots and serial numbers, an append-only movement ledger with reversals, balances kept in the same transaction, reservations, average cost, the negative stock policy, allocation, reorder levels and counts.",
+  "version": "2.1.0",
+  "description": "The one stock ledger of Han Dijit desktop programs on the data contract: warehouses (vehicles and four virtual ones), a location tree, lots and serial numbers, an append-only movement ledger with reversals, balances kept in the same transaction, reservations, average cost, the negative stock policy, allocation, reorder levels and counts; the goods receipt, the stock of a card with its labels, and its React page.",
   "author": "Ahmet ilhan <ahmetilhan.dev@gmail.com>",
   "license": "MIT",
   "repository": {
@@ -41,6 +41,17 @@
       },
       "default": "./build/sqlite.mjs"
     },
+    "./react": {
+      "import": {
+        "types": "./build/react.d.mts",
+        "default": "./build/react.mjs"
+      },
+      "require": {
+        "types": "./build/react.d.ts",
+        "default": "./build/react.cjs"
+      },
+      "default": "./build/react.mjs"
+    },
     "./testing": {
       "import": {
         "types": "./build/testing.d.mts",
@@ -58,6 +69,9 @@
     "*": {
       "sqlite": [
         "./build/sqlite.d.ts"
+      ],
+      "react": [
+        "./build/react.d.ts"
       ],
       "testing": [
         "./build/testing.d.ts"
@@ -110,31 +124,65 @@
     "turkish",
     "data-contract",
     "uuidv7",
+    "goods-receipt",
+    "stock-card",
+    "label",
+    "react",
     "handijit"
   ],
   "peerDependencies": {
+    "@handijitcom/app-kit": "^7.1.0",
+    "@handijitcom/barcode": "^2.1.0",
     "@handijitcom/data": "^2.0.0",
     "@handijitcom/date": "^1.0.0",
     "@handijitcom/decimal": "^1.0.0",
     "@handijitcom/domain-product": "^1.0.0 || ^2.0.0 || ^3.0.0",
-    "@handijitcom/tr": "^1.1.0"
+    "@handijitcom/tr": "^1.1.0",
+    "@handijitcom/ui": "^4.14.0",
+    "react": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@handijitcom/app-kit": {
+      "optional": true
+    },
+    "@handijitcom/ui": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
-    "@handijitcom/config": "^1.0.1",
-    "@handijitcom/data": "^2.0.0",
+    "@handijitcom/app-kit": "^7.1.0",
+    "@handijitcom/barcode": "^2.1.0",
+    "@handijitcom/config": "^1.5.0",
+    "@handijitcom/data": "^2.6.0",
     "@handijitcom/date": "^1.0.0",
     "@handijitcom/decimal": "^1.0.0",
-    "@handijitcom/domain-product": "^3.0.0",
+    "@handijitcom/domain-product": "^3.1.0",
+    "@handijitcom/engine-kit": "^2.1.0",
     "@handijitcom/tr": "^1.1.0",
+    "@handijitcom/tr-codes": "^1.0.0",
+    "@handijitcom/ui": "^4.16.0",
+    "@handijitcom/utils": "^1.0.0",
     "@rollup/plugin-typescript": "^12.3.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^24.9.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@typescript/native": "npm:typescript@^7.0.2",
     "@vitest/coverage-v8": "^5.1.0",
+    "axe-core": "^4.14.1",
     "dependency-cruiser": "^18.7.2",
     "eslint": "^10.14.0",
+    "jsdom": "^31.2.0",
     "prettier": "^3.9.10",
     "publint": "^0.3.25",
+    "react": "^19.3.1",
+    "react-bootstrap-icons": "^1.11.6",
+    "react-dom": "^19.3.1",
     "rollup": "^4.68.2",
     "rollup-plugin-dts": "^6.5.1",
     "tslib": "^2.9.1",

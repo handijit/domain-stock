@@ -4,9 +4,9 @@
     // Node 24 (the engines floor) and Electron's utility process run ES2023 natively; nothing to
     // downlevel.
     "target": "ES2023",
-    // No DOM: the pure entry runs in a page too, but it uses only the language; a browser-only
-    // API is a type error.
-    "lib": ["ES2023"],
+    // The react entry draws into a page. The other entries are kept off window and document by
+    // the ESLint layers and scripts/verify-build.mjs.
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
     // The sqlite entry runs on a node:sqlite connection the program opens; the pure entry is kept
     // off Node by ESLint, dependency-cruiser and scripts/verify-build.mjs.
     "types": ["node"],

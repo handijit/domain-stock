@@ -16,6 +16,8 @@ import type { StockServiceOptions } from "./context";
 import { createCount } from "./count";
 import type { Count } from "./count";
 import { createDerived } from "./derived";
+import { createGoods } from "./goods";
+import type { Goods } from "./goods";
 import { createLedger } from "./ledger";
 import type { Ledger } from "./ledger";
 import { createLots } from "./lots";
@@ -63,6 +65,8 @@ type StockService = {
   readonly movementKind: (kind: string) => MovementKindRule | null;
   readonly allocate: (input: AllocateInput) => Allocation;
   readonly count: Count;
+  /** Goods received under a document: serial numbers, lots and expiry dates checked, then posted. */
+  readonly goods: Goods;
   readonly queries: Queries;
   /** Compares every derived table with the ledger; with `repair`, rebuilds what differs. */
   readonly verify: (repair: boolean) => VerifyResult;
@@ -120,6 +124,7 @@ const createStockService = (
     movementKind: (kind) => x.movementKinds.get(kind) ?? null,
     allocate: createAllocate(x, catalog),
     count: Object.freeze(createCount(x)),
+    goods: Object.freeze(createGoods(x, catalog, lots, ledger)),
     queries: Object.freeze(createQueries(x)),
     verify: derived.verify,
     rebuild: (variantIds = null) => {

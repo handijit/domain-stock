@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import * as pure from "../lib/index";
+import * as react from "../lib/react";
 import * as sqlite from "../lib/sqlite";
 import * as testing from "../lib/testing";
 
@@ -24,6 +25,7 @@ const PURE_EXPORTS = [
   "SERIAL_FORMAT_RULES",
   "SERIAL_STATUSES",
   "STATUSES",
+  "STOCK_TERMS",
   "STOCK_TEXTS",
   "StockError",
   "UNSELLABLE_LOCATION_KINDS",
@@ -41,7 +43,9 @@ const PURE_EXPORTS = [
   "isValidImei",
   "mergeStockTexts",
   "reviveStockError",
+  "shelfWords",
   "stockValue",
+  "termValues",
 ] as const;
 
 const SQLITE_EXPORTS = [
@@ -55,8 +59,23 @@ const SQLITE_EXPORTS = [
   "createStockService",
   "migrateStockSchema",
   "seedReasonId",
+  "stockItem",
   "stockSchemaVersion",
   "virtualWarehouseId",
+] as const;
+
+const REACT_EXPORTS = [
+  "ItemLabelDialog",
+  "STOCK_ITEM_TEXTS",
+  "ShelfLabelDialog",
+  "StockEntryDialog",
+  "StockItemMovementTable",
+  "StockItemPage",
+  "StockItemStock",
+  "StockItemSummary",
+  "StockItemTextsProvider",
+  "StockSettingsDialog",
+  "useStockItemTexts",
 ] as const;
 
 const TESTING_EXPORTS = ["ledgerInvariants", "seededRandom"] as const;
@@ -65,6 +84,7 @@ describe("public entry points", () => {
   test("should expose exactly the documented surface of each entry", () => {
     expect(Object.keys(pure).sort()).toEqual([...PURE_EXPORTS].sort());
     expect(Object.keys(sqlite).sort()).toEqual([...SQLITE_EXPORTS].sort());
+    expect(Object.keys(react).sort()).toEqual([...REACT_EXPORTS].sort());
     expect(Object.keys(testing).sort()).toEqual([...TESTING_EXPORTS].sort());
   });
 

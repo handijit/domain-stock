@@ -59,7 +59,7 @@ describe("type surface", () => {
 
   test("should name the refusal codes, the policy's own beside the contract's", () => {
     expectTypeOf<StockErrorCode>().toEqualTypeOf<
-      "INVALID" | "NOT_FOUND" | "CONFLICT" | "BLOCKED"
+      "INVALID" | "NOT_FOUND" | "CONFLICT" | "WRONG_STATUS" | "BLOCKED"
     >();
   });
 });
