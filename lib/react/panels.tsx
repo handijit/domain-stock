@@ -277,6 +277,7 @@ const StockItemMovementTable = <Document extends StockDocument>({
               : {
                   totals: (
                     <Button
+                      type="button"
                       variant={UIVariant.SECONDARY}
                       isLoading={isLoadingMore}
                       onClick={onMore}
