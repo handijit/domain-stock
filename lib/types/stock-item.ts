@@ -37,7 +37,9 @@ type StockItemView = {
   currency: string;
   salePrice: Price4 | null;
   purchasePrice: Price4 | null;
-  /** The weighted average cost now; 0 before the first costed inflow. */
+  /** Whether the card's two prices are with their VAT. */
+  priceIncludesVat: boolean;
+  /** The weighted average cost now, without VAT; 0 before the first costed inflow. */
   averageCost: Price4;
   vatRate: number;
   barcode: string | null;

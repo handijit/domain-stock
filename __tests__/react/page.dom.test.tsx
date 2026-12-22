@@ -299,6 +299,16 @@ describe("the page's parts on their own", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
+  test("the summary says which prices are with VAT", () => {
+    const { rerender } = show(<StockItemSummary item={itemOf()} />);
+    screen.getByText("Alış fiyatı (KDV dahil)");
+    screen.getByText("Satış fiyatı (KDV dahil)");
+    screen.getByText("Ortalama maliyet (KDV hariç)");
+    rerender(<StockItemSummary item={itemOf({ priceIncludesVat: false })} />);
+    screen.getByText("Alış fiyatı (KDV hariç)");
+    screen.getByText("Satış fiyatı (KDV hariç)");
+  });
+
   test("the summary reads an average cost in whole kuruş", () => {
     show(
       <StockItemSummary item={itemOf({ averageCost: 3_636_364 as Price4 })} />

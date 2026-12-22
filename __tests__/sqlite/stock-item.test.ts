@@ -296,6 +296,7 @@ describe("stockItem: stock by hand and the movements", () => {
       vatRate: 2000 as never,
     }).productId;
     enter(gross);
+    expect(items.view({ product: gross }).priceIncludesVat).toBe(true);
     expect(costOf(gross)).toBe(lira(100));
     for (const card of [
       priced("USD", lira(7), { currency: "USD" }),

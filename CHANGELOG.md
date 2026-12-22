@@ -6,6 +6,17 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-22
+
+### Added
+
+- `StockItemView.priceIncludesVat`: whether the card's two prices are with their VAT.
+
+### Changed
+
+- `StockItemSummary` says it: "Alış fiyatı (KDV dahil)" or "(KDV hariç)", the sale price alike, and
+  "Ortalama maliyet (KDV hariç)". A price with VAT stood beside a cost without it unexplained.
+
 ## [2.6.4] - 2026-12-22
 
 ### Fixed

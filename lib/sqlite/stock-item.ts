@@ -284,6 +284,7 @@ const stockItem = <Document extends StockDocument = StockDocument>(
       currency: card.currency,
       salePrice: variant.salePrice,
       purchasePrice: variant.purchasePrice,
+      priceIncludesVat: card.priceIncludesVat,
       averageCost: stock.averageCost(variant.id),
       vatRate: card.vatRate,
       barcode: card.barcodes[0]?.code ?? null,

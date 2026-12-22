@@ -28,6 +28,7 @@ const itemOf = (patch: Partial<StockItemView> = {}): StockItemView => ({
   currency: "TRY",
   salePrice: 6_000_000 as Price4,
   purchasePrice: 4_000_000 as Price4,
+  priceIncludesVat: true,
   averageCost: 3_905_000 as Price4,
   vatRate: 2000,
   barcode: "8690000000017",

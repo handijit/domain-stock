@@ -25,6 +25,11 @@ const STOCK_ITEM_TEXTS = {
     edit: "Düzenle",
     trackedHint: "Seri ya da lot izlenen {item} stoğa mal kabulle girer.",
   },
+  /** A price of the card says whether its VAT is in it. */
+  prices: {
+    withVat: "{label} (KDV dahil)",
+    withoutVat: "{label} (KDV hariç)",
+  },
   fields: {
     code: "Stok kodu",
     brand: "Marka",
@@ -33,7 +38,7 @@ const STOCK_ITEM_TEXTS = {
     purchasePrice: "Alış fiyatı",
     salePrice: "Satış fiyatı",
     vatRate: "KDV",
-    averageCost: "Ortalama maliyet",
+    averageCost: "Ortalama maliyet (KDV hariç)",
     shelf: "Raf yeri",
     critical: "Kritik seviye",
     supplier: "Tedarikçi",

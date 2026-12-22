@@ -293,7 +293,8 @@ Also: `migrateStockSchema`, `stockSchemaVersion`, `STOCK_TABLES`, `STOCK_SCHEMA_
 label dialogs, over an `api` of the program's channels (`StockItemApi`). The program adds its own
 facts (`summary`), `tabs`, `actions` and movement `kinds`, leaves shelves out with
 `hasShelves={false}`, names its `warehouses` when it has several and changes `revision` to have the
-card read again. Its parts stand alone too: `StockItemSummary`, `StockItemStock`,
+card read again. Özet says whether the two prices are with their VAT (the card's `priceIncludesVat`)
+and that the average cost is without it. Its parts stand alone too: `StockItemSummary`, `StockItemStock`,
 `StockItemMovementTable`, `StockEntryDialog`, `StockSettingsDialog`, `ItemLabelDialog`,
 `ShelfLabelDialog`. `StockItemTextsProvider` replaces any word of `STOCK_ITEM_TEXTS`. The screens
 ask for a label's size and pass it on as `size`; they need no stylesheet beyond ui's and app-kit's,

@@ -1,4 +1,4 @@
-import { formatPct, formatPrice } from "@handijitcom/app-kit";
+import { fillText, formatPct, formatPrice } from "@handijitcom/app-kit";
 import { ContentCard, TableCard } from "@handijitcom/app-kit/react";
 import type { Pct2, Price4 } from "@handijitcom/decimal";
 import type { AccountId } from "@handijitcom/domain-product";
@@ -62,7 +62,11 @@ const StockItemSummary = ({
   onOpenSupplier,
   children,
 }: StockItemSummaryProps): ReactElement => {
-  const { fields, none } = useStockItemTexts();
+  const { fields, none, prices } = useStockItemTexts();
+  const priceLabel = (label: string): string =>
+    fillText(item.priceIncludesVat ? prices.withVat : prices.withoutVat, {
+      label,
+    });
   const price = (value: Price4 | null, currency = item.currency): string =>
     value === null ? none : formatPrice(value, currency);
   const { supplier } = item;
@@ -72,8 +76,14 @@ const StockItemSummary = ({
       <Fact label={fields.brand} value={item.brand ?? none} />
       <Fact label={fields.unit} value={item.unit} />
       <Fact label={fields.barcode} value={item.barcode ?? none} />
-      <Fact label={fields.purchasePrice} value={price(item.purchasePrice)} />
-      <Fact label={fields.salePrice} value={price(item.salePrice)} />
+      <Fact
+        label={priceLabel(fields.purchasePrice)}
+        value={price(item.purchasePrice)}
+      />
+      <Fact
+        label={priceLabel(fields.salePrice)}
+        value={price(item.salePrice)}
+      />
       <Fact label={fields.vatRate} value={formatPct(item.vatRate as Pct2)} />
       {children}
       {item.tracksStock ? (
