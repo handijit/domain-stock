@@ -197,6 +197,37 @@ describe("StockSettingsDialog", () => {
     });
   });
 
+  test("a text searched a second time is answered again", async () => {
+    const api = apiOf();
+    show(
+      <StockSettingsDialog
+        item={itemOf()}
+        api={api}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />
+    );
+    await settle();
+    api.suppliers.mockResolvedValue([{ id: "s2", name: "Filtre Dünyası" }]);
+    for (const times of [1, 2]) {
+      fireEvent.click(screen.getByRole("combobox", { name: /Tedarikçi/ }));
+      fireEvent.change(screen.getByPlaceholderText(T.settings.supplierSearch), {
+        target: { value: "filtre" },
+      });
+      await waitFor(() =>
+        expect(
+          api.suppliers.mock.calls.filter(([text]) => text === "filtre")
+        ).toHaveLength(times)
+      );
+      fireEvent.click(
+        await screen.findByRole("option", { name: "Filtre Dünyası" })
+      );
+      expect(
+        screen.getByRole("combobox", { name: /Tedarikçi/ }).textContent
+      ).toContain("Filtre Dünyası");
+    }
+  });
+
   test("takes the supplier off, and lives through a failed search", async () => {
     const api = apiOf();
     api.suppliers.mockRejectedValue(new Error("x"));

@@ -6,6 +6,13 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.6.3] - 2026-12-22
+
+### Fixed
+
+- `StockSettingsDialog`: a supplier search repeated with the same text is read again; the list used
+  to stay at "yükleniyor".
+
 ## [2.6.2] - 2026-12-22
 
 ### Changed

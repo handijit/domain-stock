@@ -295,7 +295,8 @@ const SupplierPicker = ({
   readonly search: NonNullable<StockItemApi["suppliers"]>;
 }): ReactElement => {
   const words = useStockItemTexts().settings;
-  const [query, setQuery] = useState("");
+  // A new object each time: the same text asked again is read again.
+  const [asked, setAsked] = useState({ text: "" });
   const [found, setFound] = useState<readonly Supplier[] | null>(null);
   const latest = useRef(search);
   useEffect(() => {
@@ -306,11 +307,11 @@ const SupplierPicker = ({
     const take = (rows: readonly Supplier[]): void => {
       if (isLive) setFound(rows);
     };
-    latest.current(query).then(take, () => take([]));
+    latest.current(asked.text).then(take, () => take([]));
     return () => {
       isLive = false;
     };
-  }, [query]);
+  }, [asked]);
   const rows = found ?? [];
   const options =
     value === null || rows.some((row) => row.id === value.id)
@@ -333,7 +334,7 @@ const SupplierPicker = ({
       }
       onSearch={(text) => {
         setFound(null);
-        setQuery(text);
+        setAsked({ text });
       }}
       isLoading={found === null}
       isClearable
