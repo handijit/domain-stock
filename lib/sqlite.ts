@@ -56,3 +56,4 @@ export type {
   StockService,
   StockServiceOptions,
 };
+export type { SubjectMove, SubjectMover } from "./sqlite/subject-move";

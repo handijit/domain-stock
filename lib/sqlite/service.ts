@@ -27,6 +27,8 @@ import type { LocationMoveResult } from "./moves";
 import { createQueries } from "./queries";
 import type { Queries } from "./queries";
 import { createProductHooks } from "./product-hooks";
+import { createSubjectMover } from "./subject-move";
+import type { SubjectMover } from "./subject-move";
 
 /** The stock ledger's service face (`createStockService`, stock extraction §5.2). */
 type StockService = {
@@ -90,7 +92,7 @@ type StockService = {
 const createStockService = (
   context: DataContext,
   options: StockServiceOptions = {}
-): StockService => {
+): StockService & SubjectMover => {
   const x = makeInternals(context, options);
   const derived = createDerived(x);
   const ledger = createLedger(x, derived);
@@ -98,6 +100,7 @@ const createStockService = (
   const lots = createLots(x, derived);
   const move = createLocationMove(x, ledger);
   return Object.freeze({
+    ...createSubjectMover(context),
     warehouses: Object.freeze({ ...catalog.warehouses }),
     locations: Object.freeze({ ...catalog.locations, move }),
     policies: Object.freeze({ ...catalog.policies }),

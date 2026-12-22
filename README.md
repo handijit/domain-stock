@@ -60,6 +60,7 @@ depot, reservation, transfer, serial and lot, critical level.
 - [Migrating from @handijit/domain-stock](#migrating-from-handijitdomain-stock)
 - [Bundle size](#bundle-size)
 - [TypeScript](#typescript)
+- [Merged cards](#merged-cards)
 - [Contributing](#contributing)
 - [Releasing](#releasing)
 - [License](#license)
@@ -454,6 +455,25 @@ Ids are `@handijitcom/data`'s branded `Id<"stock.movement">` and kin; the card's
 `@handijitcom/decimal`'s `Qty4`, `Price4`, `Kurus`. A program's movement kind is a `MovementKind`
 beside the shipped `BuiltinMovementKind`s. The other entries import the pure one by its published
 name, so a program holds one `StockError` class whichever entry threw.
+
+## Merged cards
+
+When two cards become one, `moveSubject(type, fromId, toId, reason?)` moves the suppliers of reorder
+rules and the sources of movements. Call it from domain-party's hooks, inside the merge's
+transaction; a merge refused later takes everything back.
+
+```ts
+const party = createPartyStore(data, {
+  onContactMerge: (from, to) => {
+    stock.moveSubject("party.contact", from, to);
+  },
+  onAccountMerge: (from, to) => {
+    stock.moveSubject("party.account", from, to);
+  },
+});
+```
+
+It answers `{ moved, merged }`; each moved row is journaled and keeps its version.
 
 ## Contributing
 

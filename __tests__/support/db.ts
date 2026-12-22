@@ -29,7 +29,11 @@ import type {
   WarehouseId,
 } from "../../lib";
 import { createStockService, migrateStockSchema } from "../../lib/sqlite";
-import type { StockService, StockServiceOptions } from "../../lib/sqlite";
+import type {
+  StockService,
+  StockServiceOptions,
+  SubjectMover,
+} from "../../lib/sqlite";
 
 /** 10 November 2026, 12:00 in Istanbul (the 1.x engine fixture's start). */
 const NOW = Date.UTC(2026, 10, 10, 9, 0, 0);
@@ -56,8 +60,8 @@ const lira = (n: number): Price4 => asPrice4(Math.round(n * 10_000));
 type TestStock = {
   db: DatabaseSync;
   data: DataContext;
-  card: ProductService;
-  stock: StockService;
+  card: ProductService & SubjectMover;
+  stock: StockService & SubjectMover;
   events: StockEvent[];
   /** The policy the service reads. */
   setPolicy: (policy: NegativeStockPolicy) => void;
@@ -109,7 +113,7 @@ const openStock = (
     actor: () => "u1",
   });
   const events: StockEvent[] = [];
-  let stock: StockService | null = null;
+  let stock: (StockService & SubjectMover) | null = null;
   const card = createProductService(data, {
     ...cardOptions,
     onEvent: (event) => stock?.onProductEvent(event),
