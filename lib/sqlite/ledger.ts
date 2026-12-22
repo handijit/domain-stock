@@ -511,11 +511,26 @@ const createLedger = (x: Internals, derived: Derived): Ledger => {
     );
   };
 
+  /** The standing issue a serial number went out by, besides the batch being written. */
+  const soldBefore = (
+    serialId: string,
+    batch: readonly string[]
+  ): MovementRow | undefined =>
+    x.get<MovementRow>(
+      `SELECT * FROM stock_movement m
+       WHERE m.serial_id = ? AND m.direction = -1 AND m.kind = 'issue' AND m.reverses_id IS NULL
+         AND m.id NOT IN (SELECT value FROM json_each(?))
+         AND NOT EXISTS (SELECT 1 FROM stock_movement r WHERE r.reverses_id = m.id)
+       ORDER BY m.created_at DESC, m.id DESC LIMIT 1`,
+      serialId,
+      JSON.stringify(batch)
+    );
+
   /**
    * One serial number is one unit in one place (scenario 4): after a batch, each serial it moved
    * stays at or above zero everywhere outside the scrap warehouse, and at most one unit in all.
    * A serial number that leaves from where it is not, or comes in while it is in stock, is
-   * refused.
+   * refused; one that already went out by an issue says so (`details.reason` `"already_sold"`).
    */
   const refuseSerialPlaces = (rows: readonly MovementRow[]): void => {
     const serials = [
@@ -531,13 +546,44 @@ const createLedger = (x: Internals, derived: Derived): Ledger => {
            GROUP BY m.warehouse_id, COALESCE(m.location_id, ''))`,
         serialId
       ) as { low: number | null; total: number | null; serial_no: string };
+      const total = place.total ?? 0;
+      // Nowhere before the batch, and gone by an issue: sold, not in another warehouse.
+      const moved = rows.reduce(
+        (sum, row) =>
+          row.serial_id === serialId ? sum + row.direction * row.quantity : sum,
+        0
+      );
+      const sold =
+        total < 0 && total - moved <= 0
+          ? soldBefore(
+              serialId,
+              rows.map((row) => row.id)
+            )
+          : undefined;
+      if (sold !== undefined) {
+        const message = fillText(texts.serials.alreadySold, {
+          serial: place.serial_no,
+        });
+        throw new StockError(message, "INVALID", {
+          fields: [{ field: "serialId", message }],
+          details: {
+            reason: "already_sold",
+            serialId,
+            serialNo: place.serial_no,
+            source:
+              sold.source_type === null
+                ? null
+                : { type: sold.source_type, id: sold.source_id },
+          },
+        });
+      }
       if ((place.low ?? 0) < 0)
         x.fail(
           "INVALID",
           fillText(texts.serials.notHere, { serial: place.serial_no }),
           "serialId"
         );
-      if ((place.total ?? 0) > ONE_UNIT)
+      if (total > ONE_UNIT)
         x.fail(
           "INVALID",
           fillText(texts.serials.inStock, { serial: place.serial_no }),

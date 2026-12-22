@@ -118,7 +118,8 @@ describe(`perf at ${String(PRODUCTS)} items and ${String(MOVEMENTS)} movements`,
       .map((row) => row.detail)
       .join("\n");
 
-  it("rebuilds and checks the derived tables", () => {
+  // Its own budget is above vitest's 5 s, which a busy machine passes.
+  it("rebuilds and checks the derived tables", { timeout: 60_000 }, () => {
     const { value, ms } = timed(() => t.stock.verify(false));
     expect(value.differences).toBe(0);
     expect(ms).toBeLessThan(budget(20_000));

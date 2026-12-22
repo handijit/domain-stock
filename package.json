@@ -1,6 +1,6 @@
 {
   "name": "@handijitcom/domain-stock",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "The one stock ledger of Han Dijit desktop programs on the data contract: warehouses (vehicles and four virtual ones), a location tree, lots and serial numbers, an append-only movement ledger with reversals, balances kept in the same transaction, reservations, average cost, the negative stock policy, allocation, reorder levels and counts; the goods receipt, the stock of a card with its labels, and its React page.",
   "author": "Ahmet ilhan <ahmetilhan.dev@gmail.com>",
   "license": "MIT",

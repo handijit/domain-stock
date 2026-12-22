@@ -88,6 +88,7 @@ const STOCK_TEXTS = {
       "Seri numarası bulunamadı; silinmiş olabilir. Listeyi yenileyip yeniden seçin.",
     inStock: "{serial} seri numarası zaten stokta.",
     notHere: "{serial} seri numarası bu depoda stokta değil.",
+    alreadySold: "{serial} seri numarası daha önce satılmış ya da çıkmış.",
     elsewhere: "{serial} seri numarası zaten stokta: {product}.",
     imeiDigits:
       "{value} geçerli bir IMEI değil: IMEI yalnızca rakamdan oluşur. Kutudaki ya da cihazdaki (*#06#) IMEI’yi okutun.",

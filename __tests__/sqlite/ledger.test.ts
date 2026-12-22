@@ -288,7 +288,7 @@ describe("stock ledger: the acceptance scenarios of the engine specification (§
     const resale = thrown(() => sell(serials[1]!));
     expect(isStockError(resale) && resale.code).toBe("INVALID");
     expect(resale.message).toBe(
-      `${numbers[1]!} seri numarası bu depoda stokta değil.`
+      `${numbers[1]!} seri numarası daha önce satılmış ya da çıkmış.`
     );
     expect(t.onHand(variantId, main)).toBe(units(9));
     const twoAtOnce = thrown(() =>

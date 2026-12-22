@@ -6,6 +6,14 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-22
+
+### Added
+
+- A serial number issued a second time is told as sold: `INVALID` on `serialId`, as before, now with
+  `details.reason` `"already_sold"`, the serial number and the source of its first issue, in its own
+  sentence (`serials.alreadySold`) instead of "not in this warehouse".
+
 ## [2.3.0] - 2026-12-22
 
 ### Added

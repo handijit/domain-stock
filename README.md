@@ -344,6 +344,11 @@ movement was entered in it.
   zero with a warning. A lot- or serial-tracked item never goes below zero, whatever the policy
   (`confirmable: false`). A reversal's shortages and a serial number it would put in two places
   (`details.serialConflicts`), and a location move short of stock, are `BLOCKED` the same way.
+- **Sold twice.** A serial number that already went out by an issue (a ring scanned on two
+  receipts) is refused on the second: `INVALID` on `serialId` with `details` `{ reason:
+"already_sold", serialId, serialNo, source }`, `source` being the first receipt. Nothing of the
+  second batch is written; a returned piece, or one whose issue is reversed, sells again. A piece in
+  another warehouse is refused without the reason.
 - **Goods received.** `goods` says every wrong line at once, `INVALID` on `lines.<n>.serials`,
   `lines.<n>.lot` or `lines.<n>.expiresOn`: a serial number per unit, none twice and none in stock;
   a lot for a lot-tracked card, its expiry date when the card expires, never another date than the
