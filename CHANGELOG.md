@@ -6,6 +6,13 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-22
+
+### Added
+
+- `stockItem().movements({ product, serial })`: one piece's movements only, for the page of a
+  piece kept by its serial number.
+
 ## [2.5.0] - 2026-12-22
 
 ### Added

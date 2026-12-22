@@ -256,6 +256,36 @@ describe("stockItem: stock by hand and the movements", () => {
       expect(() => items.movements({ product, ...query })).toThrow(TypeError);
   });
 
+  it("tells one piece's movements among its product's", () => {
+    const items = open();
+    const ring = t.product("YZK", { tracking: "serial" });
+    const [first, second] = ["T-1", "T-2"].map((serialNo) => {
+      const serialId = t.stock.serials.register({
+        variantId: ring.variantId,
+        serialNo,
+      });
+      t.stock.post({ type: "test.receipt", id: serialNo }, [
+        {
+          variantId: ring.variantId,
+          warehouseId: main,
+          direction: 1,
+          quantity: units(1),
+          kind: "receipt",
+          serialId,
+        },
+      ]);
+      return serialId;
+    });
+    expect(items.movements({ product: ring.productId }).total).toBe(2);
+    for (const [serial, serialNo] of [
+      [first, "T-1"],
+      [second, "T-2"],
+    ] as const)
+      expect(
+        items.movements({ product: ring.productId, serial: serial as never })
+      ).toMatchObject({ total: 1, rows: [{ serialNo }] });
+  });
+
   it("enters at the price without VAT, and at the average when the card has no lira price", () => {
     const items = open();
     const costOf = (product: string) => items.view({ product }).averageCost;

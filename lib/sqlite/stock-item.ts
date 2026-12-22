@@ -342,6 +342,7 @@ const stockItem = <Document extends StockDocument = StockDocument>(
 
   const movements: StockItem<Document>["movements"] = ({
     product: id,
+    serial,
     offset = 0,
     limit = 200,
   }) => {
@@ -352,6 +353,10 @@ const stockItem = <Document extends StockDocument = StockDocument>(
         `stockItem.movements: limit is 1 to ${MAX_ROWS}, received ${limit}`
       );
     const { variant } = headOf(id);
+    const [where, params] =
+      serial === undefined
+        ? ["m.variant_id = ?", [variant.id]]
+        : ["m.variant_id = ? AND m.serial_id = ?", [variant.id, serial]];
     const rows = all<MovementRow>(
       `SELECT m.id, m.date, m.kind, m.direction, m.quantity, w.name AS warehouse, l.code AS shelf,
          t.lot_no, s.serial_no, m.note, m.source_type, m.source_id, m.source_line_id
@@ -359,9 +364,9 @@ const stockItem = <Document extends StockDocument = StockDocument>(
        LEFT JOIN stock_location l ON l.id = m.location_id
        LEFT JOIN stock_lot t ON t.id = m.lot_id
        LEFT JOIN stock_serial s ON s.id = m.serial_id
-       WHERE m.variant_id = ?
+       WHERE ${where}
        ORDER BY m.date DESC, m.occurred_at DESC, m.id DESC LIMIT ? OFFSET ?`,
-      variant.id,
+      ...params,
       limit,
       offset
     );
@@ -380,8 +385,8 @@ const stockItem = <Document extends StockDocument = StockDocument>(
       queries.length === 0 ? undefined : options.documentOf?.(queries);
     return {
       total: get<{ n: number }>(
-        "SELECT COUNT(*) AS n FROM stock_movement WHERE variant_id = ?",
-        variant.id
+        `SELECT COUNT(*) AS n FROM stock_movement m WHERE ${where}`,
+        ...params
       ).n,
       rows: rows.map((row) => ({
         id: row.id,

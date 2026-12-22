@@ -11,7 +11,13 @@ import type {
   VariantId,
 } from "@handijitcom/domain-product";
 
-import type { LocationId, LotId, MovementId, WarehouseId } from "./ids";
+import type {
+  LocationId,
+  LotId,
+  MovementId,
+  SerialId,
+  WarehouseId,
+} from "./ids";
 import type { LotStatus, MovementKind, MovementSource } from "./model";
 
 /** What a card's page shows of it and its stock (`stockItem().view`). */
@@ -97,6 +103,8 @@ type StockItemMovementPage<Document extends StockDocument = StockDocument> = {
 /** Which movements to read: `limit` 1 to 500, default 200. */
 type StockItemMovementQuery = {
   product: ProductId;
+  /** Only this serial number's movements: where one piece has been. */
+  serial?: SerialId;
   offset?: number;
   limit?: number;
 };
