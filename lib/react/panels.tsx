@@ -23,6 +23,8 @@ import type { ReactElement, ReactNode } from "react";
 
 import { quantityText, sayWith, useStockItemTexts } from "./words";
 
+/** One kuruş in `Price4`. */
+const KURUS = 100;
 /** The currency costs are kept in (`averageCost`). */
 const COST_CURRENCY = "TRY";
 
@@ -78,7 +80,11 @@ const StockItemSummary = ({
         <>
           <Fact
             label={fields.averageCost}
-            value={price(item.averageCost, COST_CURRENCY)}
+            // An average has more digits than anybody paid: it is read in whole kuruş.
+            value={price(
+              (Math.round(item.averageCost / KURUS) * KURUS) as Price4,
+              COST_CURRENCY
+            )}
           />
           {hasShelves ? (
             <Fact label={fields.shelf} value={item.shelf?.code ?? none} />

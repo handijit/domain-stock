@@ -1,4 +1,5 @@
 import { ReadOnlyProvider } from "@handijitcom/app-kit/react";
+import type { Price4 } from "@handijitcom/decimal";
 import { ToastHub } from "@handijitcom/ui";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
@@ -296,6 +297,13 @@ describe("the page's parts on their own", () => {
     );
     expect(screen.getAllByText("Dolap")).toHaveLength(1);
     expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  test("the summary reads an average cost in whole kuruş", () => {
+    show(
+      <StockItemSummary item={itemOf({ averageCost: 3_636_364 as Price4 })} />
+    );
+    expect(screen.getByText("363,64 TL")).toBeTruthy();
   });
 
   test("the stock goes by warehouse without shelves, and lists the lots", async () => {
