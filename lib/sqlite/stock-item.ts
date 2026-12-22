@@ -471,7 +471,10 @@ const stockItem = <Document extends StockDocument = StockDocument>(
     try {
       const { html, widthMm, heightMm } = render(title);
       return { title, html, widthMm, heightMm };
-    } catch {
+    } catch (error) {
+      // barcode's word for a code whose bars a scanner could not read on this size.
+      if (error instanceof RangeError)
+        return refuse("INVALID", "labelTooNarrow", texts.labels.narrow, "size");
       return refuse("INVALID", "labelCode", texts.labels.code);
     }
   };

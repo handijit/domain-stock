@@ -407,7 +407,7 @@ describe("stockItem: the labels", () => {
   it("makes both labels in every size, titled with the program's word", () => {
     const product = t.product("AMR-1").productId;
     const items = open({ term: STOCK_TERMS.part });
-    items.settings({ product, shelf: "DEPO-12-04" });
+    items.settings({ product, shelf: "B-12" });
     for (const size of ITEM_LABEL_SIZES) {
       const label = items.itemLabel({ product, size });
       expect(`${label.widthMm}x${label.heightMm}`).toBe(size);
@@ -417,8 +417,7 @@ describe("stockItem: the labels", () => {
       const label = items.shelfLabel({ product, size });
       expect(`${label.widthMm}x${label.heightMm}`).toBe(size);
       expect(label.html).toContain("<title>Raf etiketi</title>");
-      // barcode 2.3 prints a long shelf code whole.
-      expect(label.html).toContain(">DEPO-12-04</h1>");
+      expect(label.html).toContain(">B-12</h1>");
     }
     const wrong = "50x31" as "40x30";
     for (const act of [
@@ -428,6 +427,27 @@ describe("stockItem: the labels", () => {
       expect(refusal(act)).toMatchObject({
         code: "INVALID",
         details: { reason: "labelSize" },
+        fields: [{ field: "size" }],
+      });
+  });
+
+  it("prints a long code whole, and refuses the size its bars cannot be read on", () => {
+    const product = t.product("FREN-BALATA-ON-0986494524").productId;
+    const items = open();
+    items.settings({ product, shelf: "DEPO-12-04" });
+    for (const size of ["60x40", "100x50"] as const)
+      expect(items.shelfLabel({ product, size }).html).toContain(
+        ">DEPO-12-04</h1>"
+      );
+    for (const act of [
+      () => items.shelfLabel({ product, size: "40x30" }),
+      () => items.itemLabel({ product, size: "40x30" }),
+    ])
+      expect(refusal(act)).toMatchObject({
+        code: "INVALID",
+        details: { reason: "labelTooNarrow" },
+        message:
+          "Kod bu ölçüye okunur biçimde sığmıyor; daha geniş bir etiket seçin ya da kodu kısaltın.",
         fields: [{ field: "size" }],
       });
   });

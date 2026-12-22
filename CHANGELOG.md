@@ -6,6 +6,18 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-22
+
+### Added
+
+- `labels.narrow`: a code whose bars a scanner could not read on the chosen size is refused in words
+  (reason `labelTooNarrow`, field `size`), so the label dialogs say it under the size.
+
+### Changed
+
+- Peer `@handijitcom/barcode` ^2.4.0: it refuses such a code instead of printing it, and prints a long
+  shelf code under its text, as wide as the label.
+
 ## [2.2.0] - 2026-12-22
 
 ### Added
