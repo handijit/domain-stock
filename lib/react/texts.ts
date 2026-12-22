@@ -11,6 +11,8 @@ const STOCK_ITEM_TEXTS = {
   print: "Yazdır",
   none: "–",
   sizeLabel: "Etiket",
+  /** A size of the label dialogs' list; the default's own words are `size` of each dialog. */
+  sizeOption: "{width} × {height} mm",
   tabs: { summary: "Özet", stock: "Stok", movements: "Hareketler" },
   head: {
     inStock: "Stokta {quantity}",

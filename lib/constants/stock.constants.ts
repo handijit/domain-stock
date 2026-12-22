@@ -184,12 +184,23 @@ const ONE_UNIT = 10_000;
 /** IMEI numbers (3GPP TS 23.003): 14 digits and a Luhn check digit, 15 in all. */
 const IMEI_LENGTH = 15;
 
+/** The sizes an item label is made in, width × height in millimetres (`barcode`'s part label). */
+const ITEM_LABEL_SIZES = ["40x30", "50x30", "60x40", "100x50"] as const;
+/** The sizes a shelf label is made in (`barcode`'s shelf label). */
+const SHELF_LABEL_SIZES = ["40x30", "60x40", "100x50"] as const;
+/** The size a label is made in when none is asked for. */
+const DEFAULT_ITEM_LABEL_SIZE = "50x30";
+const DEFAULT_SHELF_LABEL_SIZE = "100x50";
+
 export {
   ACCOUNT_TYPE,
   COSTED_INBOUND_KINDS,
+  DEFAULT_ITEM_LABEL_SIZE,
+  DEFAULT_SHELF_LABEL_SIZE,
   HELD_SERIAL_STATUSES,
   IMEI_LENGTH,
   ISSUABLE_LOT_STATUSES,
+  ITEM_LABEL_SIZES,
   LOCATION_KINDS,
   LOT_STATUSES,
   MOVEMENT_KIND_RULES,
@@ -199,6 +210,7 @@ export {
   REASON_SCOPES,
   SEED_REASONS,
   SERIAL_STATUSES,
+  SHELF_LABEL_SIZES,
   STATUSES,
   UNSELLABLE_LOCATION_KINDS,
   VIRTUAL_KINDS,

@@ -1,3 +1,7 @@
+import type {
+  ITEM_LABEL_SIZES,
+  SHELF_LABEL_SIZES,
+} from "../constants/stock.constants";
 import type { Price4, Qty4 } from "@handijitcom/decimal";
 import type {
   AccountId,
@@ -122,6 +126,12 @@ type StockItemEntryInput = {
   source?: MovementSource;
 };
 
+/** The size of an item label, "40x30" is 40 × 30 mm. */
+type ItemLabelSize = (typeof ITEM_LABEL_SIZES)[number];
+
+/** The size of a shelf label. */
+type ShelfLabelSize = (typeof SHELF_LABEL_SIZES)[number];
+
 /** A label document as the preview prints it. */
 type StockLabel = {
   readonly title: string;
@@ -166,6 +176,8 @@ export type {
   GoodsLineInput,
   GoodsReceipt,
   GoodsReceiptInput,
+  ItemLabelSize,
+  ShelfLabelSize,
   StockDocument,
   StockDocumentQuery,
   StockItemEntryInput,

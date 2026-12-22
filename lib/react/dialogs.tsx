@@ -1,7 +1,16 @@
 import { useReadOnly } from "@handijitcom/app-kit/react";
 import type { Qty4 } from "@handijitcom/decimal";
 import type { AccountId } from "@handijitcom/domain-product";
+import {
+  DEFAULT_ITEM_LABEL_SIZE,
+  DEFAULT_SHELF_LABEL_SIZE,
+  fillText,
+  ITEM_LABEL_SIZES,
+  SHELF_LABEL_SIZES,
+} from "@handijitcom/domain-stock";
 import type {
+  ItemLabelSize,
+  ShelfLabelSize,
   StockItemView,
   StockLabel,
   StockTerm,
@@ -85,6 +94,43 @@ const Row = ({
     </Field>
   </FormGridItem>
 );
+
+/** The label's size; the default one reads as `defaultText`. */
+const SizeRow = <Size extends string>({
+  sizes,
+  defaultSize,
+  defaultText,
+  value,
+  error,
+  onChange,
+}: {
+  readonly sizes: readonly Size[];
+  readonly defaultSize: Size;
+  readonly defaultText: string;
+  readonly value: Size;
+  readonly error: string | undefined;
+  readonly onChange: (size: Size) => void;
+}): ReactElement => {
+  const texts = useStockItemTexts();
+  const wordsOf = (size: Size): string => {
+    if (size === defaultSize) return defaultText;
+    const [width, height] = size.split("x") as [string, string];
+    return fillText(texts.sizeOption, { width, height });
+  };
+  return (
+    <Row label={texts.sizeLabel} error={error}>
+      {(props) => (
+        <Select<Size>
+          id={props.id}
+          label={texts.sizeLabel}
+          options={sizes.map((size) => ({ value: size, label: wordsOf(size) }))}
+          value={value}
+          onChange={onChange}
+        />
+      )}
+    </Row>
+  );
+};
 
 /** The submit button's state while the program is read-only: passive, saying why. */
 const useWriteLock = () => {
@@ -398,7 +444,7 @@ type ItemLabelDialogProps = StockDialogProps & {
   readonly onShowLabel: (label: StockLabel) => void;
 };
 
-/** Ürün etiketi: how many; printed from the document preview. */
+/** Ürün etiketi: its size and how many; printed from the document preview. */
 const ItemLabelDialog = ({
   item,
   term,
@@ -410,14 +456,15 @@ const ItemLabelDialog = ({
   const say = sayWith(term);
   const words = texts.itemLabel;
   const [count, setCount] = useState<number | null>(1);
-  const form = useSubmit(["count"]);
+  const [size, setSize] = useState<ItemLabelSize>(DEFAULT_ITEM_LABEL_SIZE);
+  const form = useSubmit(["count", "size"]);
   const submit = (): void => {
     if (count === null || count < 1 || count > 500) {
       form.refuse("count", words.countInvalid);
       return;
     }
     void form.submit(async () => {
-      onShowLabel(await api.itemLabel({ product: item.id, count }));
+      onShowLabel(await api.itemLabel({ product: item.id, count, size }));
       onClose();
     });
   };
@@ -434,9 +481,14 @@ const ItemLabelDialog = ({
       testId="item-label-dialog"
     >
       <FormGrid>
-        <FormGridItem span={12}>
-          <ReadOnlyValue label={texts.sizeLabel} value={words.size} />
-        </FormGridItem>
+        <SizeRow
+          sizes={ITEM_LABEL_SIZES}
+          defaultSize={DEFAULT_ITEM_LABEL_SIZE}
+          defaultText={words.size}
+          value={size}
+          error={form.problem.fields.size}
+          onChange={setSize}
+        />
         <Row label={words.count} error={form.problem.fields.count} isRequired>
           {(props) => (
             <ScaledInput
@@ -461,7 +513,7 @@ type ShelfLabelDialogProps = StockDialogProps & {
   readonly onShelfSaved: () => void;
 };
 
-/** Raf etiketi: the card's shelf, asked for and kept when it has none. */
+/** Raf etiketi: its size and the card's shelf, asked for and kept when it has none. */
 const ShelfLabelDialog = ({
   item,
   term,
@@ -474,7 +526,8 @@ const ShelfLabelDialog = ({
   const say = sayWith(term);
   const words = texts.shelfLabel;
   const [shelf, setShelf] = useState("");
-  const form = useSubmit(["shelf"]);
+  const [size, setSize] = useState<ShelfLabelSize>(DEFAULT_SHELF_LABEL_SIZE);
+  const form = useSubmit(["shelf", "size"]);
   const lock = useWriteLock();
   const isMissing = item.shelf === null;
   const submit = (): void => {
@@ -487,7 +540,7 @@ const ShelfLabelDialog = ({
         await api.settings({ product: item.id, shelf: shelf.trim() });
         onShelfSaved();
       }
-      onShowLabel(await api.shelfLabel({ product: item.id }));
+      onShowLabel(await api.shelfLabel({ product: item.id, size }));
       onClose();
     });
   };
@@ -531,9 +584,14 @@ const ShelfLabelDialog = ({
             <ReadOnlyValue label={words.shelf} value={item.shelf.code} />
           </FormGridItem>
         )}
-        <FormGridItem span={12}>
-          <ReadOnlyValue label={texts.sizeLabel} value={words.size} />
-        </FormGridItem>
+        <SizeRow
+          sizes={SHELF_LABEL_SIZES}
+          defaultSize={DEFAULT_SHELF_LABEL_SIZE}
+          defaultText={words.size}
+          value={size}
+          error={form.problem.fields.size}
+          onChange={setSize}
+        />
       </FormGrid>
     </FormDialog>
   );

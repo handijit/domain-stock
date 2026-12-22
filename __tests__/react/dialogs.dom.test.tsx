@@ -251,6 +251,11 @@ describe("StockSettingsDialog", () => {
   });
 });
 
+const choose = (size: string): void => {
+  fireEvent.click(screen.getByRole("combobox", { name: /Etiket/ }));
+  fireEvent.click(screen.getByRole("option", { name: size }));
+};
+
 describe("the label dialogs", () => {
   test("prints the item's labels", async () => {
     const api = apiOf();
@@ -275,7 +280,11 @@ describe("the label dialogs", () => {
     type(/^Adet/, "3");
     press(T.print);
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(api.itemLabel).toHaveBeenCalledWith({ product: "p1", count: 3 });
+    expect(api.itemLabel).toHaveBeenCalledWith({
+      product: "p1",
+      count: 3,
+      size: "50x30",
+    });
     expect(onShowLabel).toHaveBeenCalledWith(LABEL);
   });
 
@@ -306,10 +315,47 @@ describe("the label dialogs", () => {
     await waitFor(() => expect(onShowLabel).toHaveBeenCalledTimes(1));
     expect(api.settings).toHaveBeenCalledWith({ product: "p1", shelf: "A-02" });
     expect(onShelfSaved).toHaveBeenCalledTimes(1);
+    expect(api.shelfLabel).toHaveBeenCalledWith({
+      product: "p1",
+      size: "100x50",
+    });
     rerender(<ShelfLabelDialog {...props} item={itemOf()} />);
+    choose("60 × 40 mm");
     expect(screen.getByText("A-01")).toBeTruthy();
     press(T.print);
     await waitFor(() => expect(onShowLabel).toHaveBeenCalledTimes(2));
     expect(api.settings).toHaveBeenCalledTimes(1);
+    expect(api.shelfLabel).toHaveBeenLastCalledWith({
+      product: "p1",
+      size: "60x40",
+    });
+  });
+
+  test("prints the item's label in the size chosen, and says a refused one under it", async () => {
+    const api = apiOf();
+    api.itemLabel.mockRejectedValueOnce(refusalOf("Bu ölçü yok.", "size"));
+    show(
+      <ItemLabelDialog
+        item={itemOf()}
+        api={api}
+        onClose={vi.fn()}
+        onShowLabel={vi.fn()}
+      />
+    );
+    fireEvent.click(screen.getByRole("combobox", { name: /Etiket/ }));
+    expect(
+      screen.getAllByRole("option").map((each) => each.textContent)
+    ).toEqual(["40 × 30 mm", "50 × 30 mm", "60 × 40 mm", "100 × 50 mm"]);
+    fireEvent.click(screen.getByRole("option", { name: "100 × 50 mm" }));
+    press(T.print);
+    expect((await screen.findByText("Bu ölçü yok.")).textContent).toBe(
+      "Bu ölçü yok."
+    );
+    expect(api.itemLabel).toHaveBeenCalledWith({
+      product: "p1",
+      count: 1,
+      size: "100x50",
+    });
+    expect(await violationsInBothThemes()).toEqual([]);
   });
 });

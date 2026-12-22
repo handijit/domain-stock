@@ -1,10 +1,32 @@
+import type {
+  PartLabelSize,
+  ShelfLabelSize as BarcodeShelfLabelSize,
+} from "@handijitcom/barcode";
 import { productRecord } from "@handijitcom/domain-product/sqlite";
 import type { Price4 } from "@handijitcom/decimal";
 import type { ProductInput } from "@handijitcom/domain-product";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  expectTypeOf,
+  it,
+  vi,
+} from "vitest";
 
-import { isStockError, STOCK_TERMS } from "../../lib";
-import type { StockDocumentQuery, StockError } from "../../lib";
+import {
+  isStockError,
+  ITEM_LABEL_SIZES,
+  SHELF_LABEL_SIZES,
+  STOCK_TERMS,
+} from "../../lib";
+import type {
+  ItemLabelSize,
+  ShelfLabelSize,
+  StockDocumentQuery,
+  StockError,
+} from "../../lib";
 import { stockItem } from "../../lib/sqlite";
 import type { StockItemOptions } from "../../lib/sqlite";
 import { lira, openStock, units } from "../support/db";
@@ -380,6 +402,39 @@ describe("stockItem: the labels", () => {
       code: "INVALID",
       details: { reason: "labelCode" },
     });
+  });
+
+  it("makes both labels in every size, titled with the program's word", () => {
+    const product = t.product("AMR-1").productId;
+    const items = open({ term: STOCK_TERMS.part });
+    items.settings({ product, shelf: "DEPO-12-04" });
+    for (const size of ITEM_LABEL_SIZES) {
+      const label = items.itemLabel({ product, size });
+      expect(`${label.widthMm}x${label.heightMm}`).toBe(size);
+      expect(label.html).toContain("<title>Parça etiketi</title>");
+    }
+    for (const size of SHELF_LABEL_SIZES) {
+      const label = items.shelfLabel({ product, size });
+      expect(`${label.widthMm}x${label.heightMm}`).toBe(size);
+      expect(label.html).toContain("<title>Raf etiketi</title>");
+      // barcode 2.3 prints a long shelf code whole.
+      expect(label.html).toContain(">DEPO-12-04</h1>");
+    }
+    const wrong = "50x31" as "40x30";
+    for (const act of [
+      () => items.itemLabel({ product, size: wrong }),
+      () => items.shelfLabel({ product, size: wrong }),
+    ])
+      expect(refusal(act)).toMatchObject({
+        code: "INVALID",
+        details: { reason: "labelSize" },
+        fields: [{ field: "size" }],
+      });
+  });
+
+  it("offers the sizes barcode makes", () => {
+    expectTypeOf<ItemLabelSize>().toEqualTypeOf<PartLabelSize>();
+    expectTypeOf<ShelfLabelSize>().toEqualTypeOf<BarcodeShelfLabelSize>();
   });
 
   it("lays out the shelf label (100×50) with its place, group and count", () => {

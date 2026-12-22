@@ -6,6 +6,22 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-22
+
+### Added
+
+- `stockItem`'s `itemLabel({ size })` (40×30, 50×30 by default, 60×40, 100×50 mm) and
+  `shelfLabel({ size })` (40×30, 60×40, 100×50 by default); a size that is not made is refused
+  (`labels.size`, field `size`). `ITEM_LABEL_SIZES`, `SHELF_LABEL_SIZES`, their defaults and the
+  types `ItemLabelSize`, `ShelfLabelSize`.
+- The label dialogs ask for the size. `StockItemApi`'s `itemLabel` and `shelfLabel` get it as
+  `size`: the program's channel passes it on to `stockItem`.
+
+### Changed
+
+- The label document's `<title>` is the label's title in the program's word ("Ürün etiketi").
+- Peer `@handijitcom/barcode` ^2.2.0 (the sizes); 2.3 also prints a long code whole.
+
 ## [2.1.0] - 2026-12-22
 
 ### Added

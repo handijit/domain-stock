@@ -144,6 +144,7 @@ const STOCK_TEXTS = {
       "{ItemGen} raf yeri yok; önce Stok ayarları'ndan raf yerini yazın.",
     code: "Kod etikete basılamıyor: yalnız Latin harf, rakam ve işaret olabilir.",
     count: "Etiket sayısı 1 ile 500 arasında olmalı.",
+    size: "Bu etiket ölçüsü yok; listeden bir ölçü seçin.",
     shelfItems: "{count} {item}",
     shelfWhere: "{block} bloğu · {shelf}. raf · {bin}. göz",
   },

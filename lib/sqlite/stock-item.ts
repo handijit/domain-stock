@@ -13,18 +13,24 @@ import type {
 import type { ProductService } from "@handijitcom/domain-product/sqlite";
 
 import {
+  DEFAULT_ITEM_LABEL_SIZE,
+  DEFAULT_SHELF_LABEL_SIZE,
   fillText,
+  ITEM_LABEL_SIZES,
   mergeStockTexts,
+  SHELF_LABEL_SIZES,
   shelfWords,
   STOCK_TERMS,
   StockError,
   termValues,
 } from "@handijitcom/domain-stock";
 import type {
+  ItemLabelSize,
   LocationId,
   LotStatus,
   MovementId,
   MovementKind,
+  ShelfLabelSize,
   StockDocument,
   StockDocumentQuery,
   StockErrorCode,
@@ -104,13 +110,17 @@ type StockItem<Document extends StockDocument = StockDocument> = {
   readonly settings: (input: StockItemSettingsInput) => void;
   /** Enters stock by hand as an opening movement, at the purchase price without VAT. */
   readonly enter: (input: StockItemEntryInput) => MovementId;
-  /** The card's 50×30 mm label, `count` copies (1 to 500, default 1). */
+  /** The card's label, 50×30 mm unless `size` says otherwise, `count` copies (1 to 500, default 1). */
   readonly itemLabel: (input: {
     product: ProductId;
     count?: number;
+    size?: ItemLabelSize;
   }) => StockLabel;
-  /** The 100×50 mm label of the card's shelf. */
-  readonly shelfLabel: (input: { product: ProductId }) => StockLabel;
+  /** The label of the card's shelf, 100×50 mm unless `size` says otherwise. */
+  readonly shelfLabel: (input: {
+    product: ProductId;
+    size?: ShelfLabelSize;
+  }) => StockLabel;
   /** On hand per card in the real warehouses: `productRecord`'s `onHand`. */
   readonly onHand: (
     products: readonly ProductId[]
@@ -453,13 +463,22 @@ const stockItem = <Document extends StockDocument = StockDocument>(
     });
 
   /** A label document; a code the bars cannot carry is refused in the user's words. */
-  const labelled = (title: string, render: () => LabelDocument): StockLabel => {
+  const labelled = (
+    words: string,
+    render: (title: string) => LabelDocument
+  ): StockLabel => {
+    const title = fillText(words, term);
     try {
-      const { html, widthMm, heightMm } = render();
-      return { title: fillText(title, term), html, widthMm, heightMm };
+      const { html, widthMm, heightMm } = render(title);
+      return { title, html, widthMm, heightMm };
     } catch {
       return refuse("INVALID", "labelCode", texts.labels.code);
     }
+  };
+  /** A size comes from a screen over a channel: one that is not made is refused in words. */
+  const checkSize = (sizes: readonly string[], size: string): void => {
+    if (!sizes.includes(size))
+      refuse("INVALID", "labelSize", texts.labels.size, "size");
   };
   const fonts =
     options.fontCss === undefined ? {} : { fontCss: options.fontCss };
@@ -467,13 +486,15 @@ const stockItem = <Document extends StockDocument = StockDocument>(
   const itemLabel: StockItem<Document>["itemLabel"] = ({
     product: id,
     count = 1,
+    size = DEFAULT_ITEM_LABEL_SIZE,
   }) => {
     if (!Number.isInteger(count) || count < 1 || count > MAX_LABELS)
       refuse("INVALID", "labelCount", texts.labels.count, "count");
+    checkSize(ITEM_LABEL_SIZES, size);
     const { card, variant } = headOf(id);
     const barcode =
       options.labelCode === "barcode" ? card.barcodes[0]?.code : undefined;
-    return labelled(texts.labels.itemTitle, () =>
+    return labelled(texts.labels.itemTitle, (title) =>
       partLabelDocument(
         {
           name: card.name,
@@ -482,12 +503,16 @@ const stockItem = <Document extends StockDocument = StockDocument>(
           stockCode: barcode ?? card.code,
           shelf: shelfOf(variant.id)?.code ?? null,
         },
-        { count, ...fonts }
+        { count, size, title, ...fonts }
       )
     );
   };
 
-  const shelfLabel: StockItem<Document>["shelfLabel"] = ({ product: id }) => {
+  const shelfLabel: StockItem<Document>["shelfLabel"] = ({
+    product: id,
+    size = DEFAULT_SHELF_LABEL_SIZE,
+  }) => {
+    checkSize(SHELF_LABEL_SIZES, size);
     const { variant } = headOf(id);
     const shelf =
       shelfOf(variant.id) ??
@@ -503,7 +528,7 @@ const stockItem = <Document extends StockDocument = StockDocument>(
       ...term,
       count: items.length,
     });
-    return labelled(texts.labels.shelfTitle, () =>
+    return labelled(texts.labels.shelfTitle, (title) =>
       shelfLabelDocument(
         [
           {
@@ -515,7 +540,7 @@ const stockItem = <Document extends StockDocument = StockDocument>(
             code: shelf.code,
           },
         ],
-        fonts
+        { size, title, ...fonts }
       )
     );
   };

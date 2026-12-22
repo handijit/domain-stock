@@ -1,5 +1,7 @@
 import type { AccountId, ProductId } from "@handijitcom/domain-product";
 import type {
+  ItemLabelSize,
+  ShelfLabelSize,
   StockDocument,
   StockItemEntryInput,
   StockItemMovementPage,
@@ -31,9 +33,13 @@ type StockItemApi<
   readonly itemLabel?: (input: {
     product: ProductId;
     count: number;
+    size: ItemLabelSize;
   }) => Promise<StockLabel>;
   /** Left out, the card prints no shelf label. */
-  readonly shelfLabel?: (input: { product: ProductId }) => Promise<StockLabel>;
+  readonly shelfLabel?: (input: {
+    product: ProductId;
+    size: ShelfLabelSize;
+  }) => Promise<StockLabel>;
 };
 
 export type { StockItemApi };

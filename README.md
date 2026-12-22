@@ -69,7 +69,7 @@ depot, reservation, transfer, serial and lot, critical level.
 | Entry                               | Runs in                                 | Needs                                                                                                                                                                          |
 | ----------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `@handijitcom/domain-stock`         | anywhere (main, data process, renderer) | `@handijitcom/data` ^2.0.0, `@handijitcom/decimal` ^1.0.0, `@handijitcom/domain-product` ^1, ^2 or ^3 (types)                                                                  |
-| `@handijitcom/domain-stock/sqlite`  | the process that owns the database      | the above, `@handijitcom/barcode` ^2.1.0, `@handijitcom/date` ^1.0.0, `@handijitcom/tr` ^1.1.0; a data context over the program's connection, the card's tables migrated first |
+| `@handijitcom/domain-stock/sqlite`  | the process that owns the database      | the above, `@handijitcom/barcode` ^2.2.0, `@handijitcom/date` ^1.0.0, `@handijitcom/tr` ^1.1.0; a data context over the program's connection, the card's tables migrated first |
 | `@handijitcom/domain-stock/react`   | the program's window                    | `@handijitcom/app-kit` ^7.1.0, `@handijitcom/ui` ^4.14.0, `react` ^19 and the first row                                                                                        |
 | `@handijitcom/domain-stock/testing` | a test runner                           | the above                                                                                                                                                                      |
 
@@ -273,14 +273,14 @@ format the card names (`@handijitcom/domain-product`'s `serialFormats`) its chec
 `stockItem(context, product, stock, { warehouse, documentOf?, onReceived?, onOrder?, supplierName?, term?, labelCode?, fontCss?, texts? })`
 answers a card's stock page (one variant per card, its first):
 
-| Function                                                           | What                                                                                        |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| `view({ product })`                                                | The card, its stock over the real warehouses, shelf, critical level, supplier, places, lots |
-| `movements({ product, offset?, limit? })`                          | Newest first with their documents, 200 at a time (500 at most), and the total               |
-| `settings({ product, shelf?, critical?, supplier? })`              | Sets what is given, keeps the rest; a new shelf code makes the shelf                        |
-| `enter({ product, quantity, shelf?, note?, warehouse?, source? })` | Stock by hand (`opening`); with a `source`, `reverse(source)` takes it back                 |
-| `itemLabel({ product, count? })`, `shelfLabel({ product })`        | The 50×30 and 100×50 mm labels as `{ title, html, widthMm, heightMm }`                      |
-| `onHand(productIds)`, `belowCritical()`                            | A list's stock column (`productRecord`'s `onHand`) and its critical filter                  |
+| Function                                                                  | What                                                                                                                          |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `view({ product })`                                                       | The card, its stock over the real warehouses, shelf, critical level, supplier, places, lots                                   |
+| `movements({ product, offset?, limit? })`                                 | Newest first with their documents, 200 at a time (500 at most), and the total                                                 |
+| `settings({ product, shelf?, critical?, supplier? })`                     | Sets what is given, keeps the rest; a new shelf code makes the shelf                                                          |
+| `enter({ product, quantity, shelf?, note?, warehouse?, source? })`        | Stock by hand (`opening`); with a `source`, `reverse(source)` takes it back                                                   |
+| `itemLabel({ product, count?, size? })`, `shelfLabel({ product, size? })` | The labels as `{ title, html, widthMm, heightMm }`: `ITEM_LABEL_SIZES` (50×30 mm by default), `SHELF_LABEL_SIZES` (100×50 mm) |
+| `onHand(productIds)`, `belowCritical()`                                   | A list's stock column (`productRecord`'s `onHand`) and its critical filter                                                    |
 
 Also: `migrateStockSchema`, `stockSchemaVersion`, `STOCK_TABLES`, `STOCK_SCHEMA_SQL`,
 `STOCK_SCHEMA_STEPS`, `STOCK_SCHEMA_VERSION`, `virtualWarehouseId`, `seedReasonId`, `SEED_IDS`,
@@ -295,7 +295,8 @@ facts (`summary`), `tabs`, `actions` and movement `kinds`, leaves shelves out wi
 card read again. Its parts stand alone too: `StockItemSummary`, `StockItemStock`,
 `StockItemMovementTable`, `StockEntryDialog`, `StockSettingsDialog`, `ItemLabelDialog`,
 `ShelfLabelDialog`. `StockItemTextsProvider` replaces any word of `STOCK_ITEM_TEXTS`. The screens
-need no stylesheet beyond ui's and app-kit's, and stand inside app-kit's `AppKitProvider`.
+ask for a label's size and pass it on as `size`; they need no stylesheet beyond ui's and app-kit's,
+and stand inside app-kit's `AppKitProvider`.
 
 ### Testing (`@handijitcom/domain-stock/testing`)
 
