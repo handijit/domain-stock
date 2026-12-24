@@ -38,7 +38,7 @@ migrateProductSchema(db);
 migrateStockSchema(db);
 const context = createDataContext(db);
 let stock;
-const card = createProductService(context, { onEvent: (event) => stock.onProductEvent(event) });
+const card = createProductService(context, { companyRate: () => null, onEvent: (event) => stock.onProductEvent(event) });
 stock = createStockService(context);
 const productId = card.products.save(productInput("K1"));
 const variantId = card.products.get(productId).variants[0].id;
