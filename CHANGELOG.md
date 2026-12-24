@@ -18,6 +18,8 @@ All notable changes to this package are documented here. The format follows
 - Requires @handijitcom/domain-product ^4.0.0, where a card may be without a VAT rate. A unit entered
   by hand costs the purchase price without the VAT its purchase takes, and the stock card shows the
   rate a sale takes, each from the card, its group or the company.
+- The tables' number and money columns say why they are not edited (`readOnly`, ui 4.24 `DataTable`), so an engine's
+  screens pass `undeclaredCells`. Requires `@handijitcom/ui` 4.24.
 
 ## [2.7.0] - 2026-12-22
 

@@ -195,6 +195,7 @@ const StockItemStock = ({
               key: "onHand",
               label: words.onHand,
               isNumeric: true,
+              readOnly: "computed",
               isAlwaysVisible: true,
               render: (row) => quantityText(row.onHand, unit),
             },
@@ -232,6 +233,7 @@ const StockItemStock = ({
                 key: "onHand",
                 label: words.onHand,
                 isNumeric: true,
+                readOnly: "computed",
                 isAlwaysVisible: true,
                 render: (row) => quantityText(row.onHand, unit),
               },
@@ -324,7 +326,7 @@ const StockItemMovementTable = <Document extends StockDocument>({
             words.quantity,
             (row) =>
               `${row.direction > 0 ? "+" : "−"}${quantityText(row.quantity)}`,
-            { isNumeric: true, isAlwaysVisible: true }
+            { isNumeric: true, isAlwaysVisible: true, readOnly: "log" }
           ),
           ...(hasWarehouses
             ? [column("warehouse", words.warehouse, (row) => row.warehouse)]

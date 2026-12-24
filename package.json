@@ -138,7 +138,7 @@
     "@handijitcom/decimal": "^1.0.0",
     "@handijitcom/domain-product": "^4.0.0",
     "@handijitcom/tr": "^1.1.0",
-    "@handijitcom/ui": "^4.14.0",
+    "@handijitcom/ui": "^4.24.0",
     "react": "^19.0.0"
   },
   "peerDependenciesMeta": {
@@ -154,7 +154,7 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
-    "@handijitcom/app-kit": "^7.1.0",
+    "@handijitcom/app-kit": "^8.21.0",
     "@handijitcom/barcode": "^2.4.0",
     "@handijitcom/config": "^1.6.0",
     "@handijitcom/data": "^2.6.0",
@@ -165,7 +165,7 @@
     "@handijitcom/engine-kit": "^2.1.0",
     "@handijitcom/tr": "^1.1.0",
     "@handijitcom/tr-codes": "^1.0.0",
-    "@handijitcom/ui": "^4.16.0",
+    "@handijitcom/ui": "^4.24.0",
     "@handijitcom/utils": "^1.0.0",
     "@rollup/plugin-typescript": "^12.3.1",
     "@testing-library/dom": "^10.4.2",
