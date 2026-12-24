@@ -298,6 +298,11 @@ describe("stockItem: stock by hand and the movements", () => {
     enter(gross);
     expect(items.view({ product: gross }).priceIncludesVat).toBe(true);
     expect(costOf(gross)).toBe(lira(100));
+    // A card without a rate of its own takes the company's (%20 here).
+    const free = priced("F", lira(120), { priceIncludesVat: true }).productId;
+    enter(free);
+    expect(items.view({ product: free }).vatRate).toBe(2000);
+    expect(costOf(free)).toBe(lira(100));
     for (const card of [
       priced("USD", lira(7), { currency: "USD" }),
       t.product("NONE"),

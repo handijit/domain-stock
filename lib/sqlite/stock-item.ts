@@ -62,7 +62,7 @@ const entryCost = (
 ): Price4 | null => {
   if (price === null || card.currency !== COST_CURRENCY) return null;
   return card.priceIncludesVat
-    ? (mulDiv(price, WHOLE, WHOLE + card.vatRate) as Price4)
+    ? (mulDiv(price, WHOLE, WHOLE + card.vat.purchase.rate) as Price4)
     : price;
 };
 
@@ -286,7 +286,7 @@ const stockItem = <Document extends StockDocument = StockDocument>(
       purchasePrice: variant.purchasePrice,
       priceIncludesVat: card.priceIncludesVat,
       averageCost: stock.averageCost(variant.id),
-      vatRate: card.vatRate,
+      vatRate: card.vat.sale.rate,
       barcode: card.barcodes[0]?.code ?? null,
       shelf,
       shelfItems: shelf === null ? 0 : itemsOnShelf(shelf.id).length,

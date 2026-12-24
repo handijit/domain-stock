@@ -41,6 +41,7 @@ type StockItemView = {
   priceIncludesVat: boolean;
   /** The weighted average cost now, without VAT; 0 before the first costed inflow. */
   averageCost: Price4;
+  /** The VAT a sale of it takes today: its own rate, else its group's, else the company's. */
   vatRate: number;
   barcode: string | null;
   /** Its shelf in the main warehouse. */

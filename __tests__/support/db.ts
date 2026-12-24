@@ -102,7 +102,7 @@ const openStock = (
     path?: string;
     db?: DatabaseSync;
     start?: number;
-    card?: Omit<ProductServiceOptions, "onEvent">;
+    card?: Partial<Omit<ProductServiceOptions, "onEvent">>;
   } = {}
 ): TestStock => {
   const db = given ?? openDb(path);
@@ -115,6 +115,7 @@ const openStock = (
   const events: StockEvent[] = [];
   let stock: (StockService & SubjectMover) | null = null;
   const card = createProductService(data, {
+    companyRate: () => 2000 as never,
     ...cardOptions,
     onEvent: (event) => stock?.onProductEvent(event),
   });

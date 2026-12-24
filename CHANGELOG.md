@@ -6,6 +6,14 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-24
+
+### Changed
+
+- Requires @handijitcom/domain-product ^4.0.0, where a card may be without a VAT rate. A unit entered
+  by hand costs the purchase price without the VAT its purchase takes, and the stock card shows the
+  rate a sale takes, each from the card, its group or the company.
+
 ## [2.7.0] - 2026-12-22
 
 ### Added
