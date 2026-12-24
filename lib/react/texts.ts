@@ -19,6 +19,7 @@ const STOCK_ITEM_TEXTS = {
     critical: "Kritik seviye {quantity}",
     code: "Stok kodu {code}",
     enter: "Stok girişi",
+    receive: "Mal kabul yaz",
     itemLabel: "{Item} etiketi yazdır",
     shelfLabel: "Raf etiketi yazdır",
     settings: "Stok ayarları",

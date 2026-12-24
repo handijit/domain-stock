@@ -8,6 +8,11 @@ All notable changes to this package are documented here. The format follows
 
 ## [2.8.0] - 2026-12-24
 
+### Added
+
+- `StockItemPage onReceive`: the next step of a serial or lot tracked card is "Mal kabul yaz" and opens
+  the program's goods receipt, in place of a "Stok girişi" that can never be pressed.
+
 ### Changed
 
 - Requires @handijitcom/domain-product ^4.0.0, where a card may be without a VAT rate. A unit entered

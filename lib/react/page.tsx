@@ -52,6 +52,11 @@ type StockItemPageProps<
   readonly actions?: (item: View) => readonly MenuItem[];
   /** "Düzenle": the program's own form of the card. */
   readonly onEdit?: (item: View) => void;
+  /**
+   * Opens the program's goods receipt with the card on it: "Mal kabul yaz" is then the next step of
+   * a serial or lot tracked card, whose stock no entry by hand may bring in.
+   */
+  readonly onReceive?: (item: View) => void;
   readonly onOpenDocument?: (document: Document) => void;
   readonly onOpenSupplier?: (supplier: AccountId) => void;
   /** Opens a label in the program's document preview; without it no label is offered. */
@@ -167,6 +172,7 @@ const StockItemPage = <
   tabs,
   actions,
   onEdit,
+  onReceive,
   onOpenDocument,
   onOpenSupplier,
   onShowLabel,
@@ -215,9 +221,12 @@ const StockItemPage = <
   const { itemLabel, shelfLabel } = api;
   const isStocked = item.tracksStock;
   const words = texts.head;
+  const receive = item.tracking === "none" ? undefined : onReceive;
   const blocked =
     readOnly?.tooltip ??
-    (item.tracking === "none" ? undefined : say(words.trackedHint));
+    (item.tracking === "none" || receive !== undefined
+      ? undefined
+      : say(words.trackedHint));
   const menu: MenuItem[] = [];
   // Read-only, a form still opens and shows what is kept; its own button says why it cannot save.
   if (isStocked) {
@@ -273,8 +282,9 @@ const StockItemPage = <
                 tone: item.belowCritical ? "warning" : "success",
               },
               nextStep: {
-                label: words.enter,
-                onClick: () => setDialog("enter"),
+                label: receive === undefined ? words.enter : words.receive,
+                onClick: () =>
+                  receive === undefined ? setDialog("enter") : receive(item),
                 ...(blocked === undefined
                   ? {}
                   : { isDisabled: true, disabledReason: blocked }),

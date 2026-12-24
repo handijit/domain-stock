@@ -105,6 +105,7 @@ const context = createDataContext(db, { actor: () => session.userId });
 
 let stock;
 const product = createProductService(context, {
+  companyRate: () => 2000, // the company's VAT rate now; null in a program without VAT
   onEvent: (event) => stock.onProductEvent(event), // the ledger answers the card's events
 });
 stock = createStockService(context, {
@@ -293,7 +294,7 @@ Also: `migrateStockSchema`, `stockSchemaVersion`, `STOCK_TABLES`, `STOCK_SCHEMA_
 label dialogs, over an `api` of the program's channels (`StockItemApi`). The program adds its own
 facts (`summary`), `tabs`, `actions` and movement `kinds`, leaves shelves out with
 `hasShelves={false}`, names its `warehouses` when it has several and changes `revision` to have the
-card read again. Özet says whether the two prices are with their VAT (the card's `priceIncludesVat`)
+card read again. `onReceive` opens the program's goods receipt from a serial or lot tracked card. Özet says whether the two prices are with their VAT (the card's `priceIncludesVat`)
 and that the average cost is without it. Its parts stand alone too: `StockItemSummary`, `StockItemStock`,
 `StockItemMovementTable`, `StockEntryDialog`, `StockSettingsDialog`, `ItemLabelDialog`,
 `ShelfLabelDialog`. `StockItemTextsProvider` replaces any word of `STOCK_ITEM_TEXTS`. The screens

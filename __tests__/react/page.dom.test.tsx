@@ -180,6 +180,22 @@ describe("StockItemPage", () => {
       screen.queryByRole("button", { name: T.head.shelfLabel })
     ).toBeNull();
     unmount();
+    // With the program's goods receipt, the next step opens it.
+    const onReceive = vi.fn();
+    const receiving = show(
+      <StockItemPage
+        product="p1"
+        api={apiOf(itemOf({ tracking: "lot" }))}
+        onReceive={onReceive}
+      />
+    );
+    fireEvent.click(
+      await screen.findByRole("button", { name: T.head.receive })
+    );
+    expect(onReceive).toHaveBeenCalledWith(
+      expect.objectContaining({ tracking: "lot" })
+    );
+    receiving.unmount();
     show(
       <ReadOnlyProvider notice={{ message: "Salt okunur", tooltip: "Lisans" }}>
         <StockItemPage product="p1" api={apiOf()} onEdit={vi.fn()} />
