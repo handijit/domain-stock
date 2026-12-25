@@ -6,6 +6,13 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.8.1] - 2026-12-25
+
+### Fixed
+
+- What is reserved of a product and how many products a shelf holds are read by their indexes; each
+  reservation read every reservation ever made, each shelf every balance.
+
 ## [2.8.0] - 2026-12-24
 
 ### Added

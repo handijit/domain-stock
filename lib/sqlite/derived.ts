@@ -242,7 +242,8 @@ const createDerived = (x: Internals): Derived => {
     const reserved = (
       x.get<{ r: number }>(
         `SELECT COALESCE(SUM(quantity), 0) AS r FROM stock_reservation
-         WHERE variant_id = ? AND warehouse_id = ? AND released_at IS NULL AND deleted_at IS NULL`,
+         WHERE variant_id = ? AND warehouse_id = ? AND quantity > 0 AND released_at IS NULL
+           AND deleted_at IS NULL`,
         variantId,
         warehouseId
       ) as { r: number }

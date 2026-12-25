@@ -291,7 +291,8 @@ const createCatalog = (x: Internals): Catalog => {
 
   const locationRows = (where: string, ...params: string[]): LocationRow[] =>
     x.all<LocationRow>(
-      `SELECT l.*, (SELECT COUNT(DISTINCT variant_id) FROM stock_balance WHERE location_key = l.id AND quantity <> 0) AS item_count
+      `SELECT l.*, (SELECT COUNT(DISTINCT variant_id) FROM stock_balance
+         WHERE location_key = l.id AND location_key <> '' AND quantity <> 0) AS item_count
        FROM stock_location l WHERE l.deleted_at IS NULL ${where}
        ORDER BY l.pick_order, l.code_key, l.id`,
       ...params
