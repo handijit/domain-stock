@@ -93,7 +93,6 @@ const build = () => {
   db.exec("COMMIT");
   firstVariant = variants[0] as string;
   t.stock.rebuild();
-  db.exec("ANALYZE");
 };
 
 /** A budget with the headroom a shared test machine needs. */
