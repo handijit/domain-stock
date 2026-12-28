@@ -6,6 +6,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [2.9.0] - 2026-12-28
+
 ### Added
 
 - `reverse(source, { onlyLatest: true })` refuses (`superseded`) to take a count or a correction back while the same
