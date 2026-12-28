@@ -156,6 +156,16 @@ type PostOptions = {
   allowNegative?: boolean;
 };
 
+/** How a source is taken back (`reverse`). */
+type ReverseOptions = PostOptions & {
+  /**
+   * Refuses (`BLOCKED`, `details.reason` `"superseded"`) when the same card has a newer standing
+   * movement of the same source type in the same warehouse: a count taken back under a later
+   * count would leave a stock nobody counted.
+   */
+  onlyLatest?: boolean;
+};
+
 /** What a source holds of a variant in a warehouse; 0 holds nothing. */
 type ReserveInput = {
   source: MovementSource;
@@ -250,6 +260,7 @@ export type {
   MovementInput,
   MovementQueryInput,
   PostOptions,
+  ReverseOptions,
   ReasonInput,
   ReserveInput,
   SerialInput,

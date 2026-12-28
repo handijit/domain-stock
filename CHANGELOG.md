@@ -6,6 +6,19 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `reverse(source, { onlyLatest: true })` refuses (`superseded`) to take a count or a correction back while the same
+  card has a newer one in the warehouse; `isSuperseded(source)` tells beforehand. Taking an old correction back under
+  a later one left a stock nobody counted.
+- `createStockService`'s `wholeUnits`: a card counted in whole units refuses a fraction (`wholeQuantity`). Off by
+  default.
+
+### Changed
+
+- `goods.check` and `goods.receive` say a zero or negative quantity on its own line (`lines.<n>.quantity`) in the
+  user's words; it was a `TypeError`.
+
 ## [2.8.1] - 2026-12-25
 
 ### Fixed

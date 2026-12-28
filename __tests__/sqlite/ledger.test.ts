@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { isStockError } from "../../lib";
 import type { MovementInput, WarehouseId } from "../../lib";
-import { virtualWarehouseId } from "../../lib/sqlite";
+import { createStockService, virtualWarehouseId } from "../../lib/sqlite";
 import { DAY, lira, openStock, unit, units } from "../support/db";
 import type { TestStock } from "../support/db";
 
@@ -835,5 +835,90 @@ describe("post", () => {
     // 01:30 in Istanbul is already the 11th.
     expect(late.stock.movement(id)?.date).toBe("2026-11-11");
     late.close();
+  });
+});
+
+describe("a count taken back under a later one", () => {
+  const count = (id: string) => ({ type: "stock.correction", id });
+
+  it("is refused with onlyLatest until the later one is taken back", () => {
+    const main = t.warehouse("MRK");
+    const other = t.warehouse("SUBE");
+    const { variantId } = t.product("X", { name: "Filtre" });
+    const post = (id: string, quantity: number, warehouseId = main) =>
+      t.stock.post(count(id), [
+        {
+          variantId,
+          warehouseId,
+          direction: 1,
+          quantity: units(quantity),
+          kind: "count_surplus",
+        },
+      ]);
+    post(DOC_A, 10);
+    post(DOC_B, 5);
+    // Another warehouse's count and another kind of document stand in no one's way.
+    post(DOC_C, 5, other);
+    t.stock.post(doc(DOC_D), [
+      {
+        variantId,
+        warehouseId: main,
+        direction: -1,
+        quantity: units(1),
+        kind: "issue",
+      },
+    ]);
+    expect(t.stock.isSuperseded(count(DOC_A))).toBe(true);
+    expect(t.stock.isSuperseded(count(DOC_B))).toBe(false);
+    const refused = thrown(() =>
+      t.stock.reverse(count(DOC_A), { onlyLatest: true })
+    );
+    expect(refused).toMatchObject({
+      code: "BLOCKED",
+      details: { reason: "superseded" },
+      message:
+        "Filtre için bundan sonra yeni bir kayıt var; geri alınırsa stok yanlış olur. Önce sonraki kaydı geri alın.",
+    });
+    expect(t.onHand(variantId, main)).toBe(units(14));
+    t.stock.reverse(count(DOC_B), { onlyLatest: true });
+    expect(t.stock.isSuperseded(count(DOC_A))).toBe(false);
+    t.setPolicy("allow");
+    t.stock.reverse(count(DOC_A), { onlyLatest: true });
+    expect(t.onHand(variantId, main)).toBe(units(-1));
+  });
+});
+
+describe("whole units", () => {
+  it("a fraction is refused, one left from before is evened out", () => {
+    const old = t.warehouse("MRK");
+    const { variantId } = t.product("X", { name: "Filtre" });
+    t.move({ variantId, warehouseId: old, quantity: units(2.5) });
+    const strict = createStockService(t.data, { wholeUnits: true });
+    const issue = (quantity: number) =>
+      strict.post(doc(DOC_A), [
+        {
+          variantId,
+          warehouseId: old,
+          direction: -1,
+          quantity: units(quantity),
+          kind: "issue",
+        },
+      ]);
+    expect(thrown(() => issue(0.7))).toMatchObject({
+      code: "INVALID",
+      details: { reason: "wholeQuantity" },
+      fields: [
+        {
+          field: "quantity",
+          message: "Filtre tam sayıyla sayılır; miktarı küsuratsız yazın.",
+        },
+      ],
+    });
+    issue(1);
+    issue(0.5);
+    expect(t.onHand(variantId, old)).toBe(units(1));
+    // What was written before the option is still taken back as it was written.
+    strict.reverse(doc(DOC_A));
+    expect(t.onHand(variantId, old)).toBe(units(2.5));
   });
 });

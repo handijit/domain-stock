@@ -250,27 +250,29 @@ events.
 
 ### SQLite (`@handijitcom/domain-stock/sqlite`)
 
-`createStockService(context, { negativeStock?, timeZone?, onEvent?, texts?, movementKinds?, serialFormats? })`
-answers the parts below. `movementKinds` adds movement kinds by name, each `{ costed, direction? }`
+`createStockService(context, { negativeStock?, wholeUnits?, timeZone?, onEvent?, texts?, movementKinds?, serialFormats? })`
+answers the parts below. With `wholeUnits` a card whose unit shows no decimals (`adet`) refuses a
+fraction (`INVALID` on `quantity`, `details.reason` `"wholeQuantity"`); one left over from before may
+still be evened out. `movementKinds` adds movement kinds by name, each `{ costed, direction? }`
 (a costed kind brings its own cost in and moves the average; a kind with a `direction` always goes
 that way, its reversal the other way; a costed kind never goes out only). `serialFormats` gives a
 format the card names (`@handijitcom/domain-product`'s `serialFormats`) its check,
 `{ check(value, texts), uniqueAcrossProducts, inStock? }`. Names are lower-case
 (`[a-z][a-z0-9_]{0,39}`); a shipped kind, `free` and `imei` cannot be redefined.
 
-| Part         | Members                                                                                                                                                                                                                                                                     |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `warehouses` | `list({ includeVirtual })`, `get`, `save`, `remove`, `virtual(kind)`                                                                                                                                                                                                        |
-| `locations`  | `list(warehouseId)`, `get`, `save`, `createRange`, `remove`, `move`                                                                                                                                                                                                         |
-| `policies`   | `get`, `list`, `save`, `defaultLocation`                                                                                                                                                                                                                                    |
-| `reasons`    | `list(scope?)`, `get`, `save`                                                                                                                                                                                                                                               |
-| `lots`       | `get`, `find`, `list`, `getOrCreate`, `setStatus`, `quarantineExpired(today?)`, `issuable`, `statusWord`, `firstIssuable`, `leavesLater`, `minExpiresOn`                                                                                                                    |
-| `serials`    | `get`, `find`, `findInStock(variantId, warehouseId, serialNo)`, `list`, `inboundProblem`, `register`, `recordState`, `locationOf`, `history`, `available`, `reversalConflicts`                                                                                              |
-| ledger       | `post(source, movements, { allowNegative })`, `reverse(source, { allowNegative })`, `reversalShortages`, `reserve`, `release`, `reservation`, `reservations`, `available`, `sellable`, `unsellableLocation`, `onHand`, `averageCost`, `movement`, `movementsOf`, `allocate` |
-| `count`      | `mark`, `isAfter`, `snapshot`, `movementsSince`, `difference`                                                                                                                                                                                                               |
-| `goods`      | `check(lines)`, `receive({ source, date?, lines })`                                                                                                                                                                                                                         |
-| `queries`    | `status` (keyset), `totals`, `movements` (keyset, running balance), `byLot`, `daily`, `slowMovers`                                                                                                                                                                          |
-| upkeep       | `verify(repair)`, `rebuild(variantIds?)`, `onProductEvent`, `movementKind(kind)` (its rule, or null)                                                                                                                                                                        |
+| Part         | Members                                                                                                                                                                                                                                                                                                         |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `warehouses` | `list({ includeVirtual })`, `get`, `save`, `remove`, `virtual(kind)`                                                                                                                                                                                                                                            |
+| `locations`  | `list(warehouseId)`, `get`, `save`, `createRange`, `remove`, `move`                                                                                                                                                                                                                                             |
+| `policies`   | `get`, `list`, `save`, `defaultLocation`                                                                                                                                                                                                                                                                        |
+| `reasons`    | `list(scope?)`, `get`, `save`                                                                                                                                                                                                                                                                                   |
+| `lots`       | `get`, `find`, `list`, `getOrCreate`, `setStatus`, `quarantineExpired(today?)`, `issuable`, `statusWord`, `firstIssuable`, `leavesLater`, `minExpiresOn`                                                                                                                                                        |
+| `serials`    | `get`, `find`, `findInStock(variantId, warehouseId, serialNo)`, `list`, `inboundProblem`, `register`, `recordState`, `locationOf`, `history`, `available`, `reversalConflicts`                                                                                                                                  |
+| ledger       | `post(source, movements, { allowNegative })`, `reverse(source, { allowNegative, onlyLatest })`, `isSuperseded(source)`, `reversalShortages`, `reserve`, `release`, `reservation`, `reservations`, `available`, `sellable`, `unsellableLocation`, `onHand`, `averageCost`, `movement`, `movementsOf`, `allocate` |
+| `count`      | `mark`, `isAfter`, `snapshot`, `movementsSince`, `difference`                                                                                                                                                                                                                                                   |
+| `goods`      | `check(lines)`, `receive({ source, date?, lines })`                                                                                                                                                                                                                                                             |
+| `queries`    | `status` (keyset), `totals`, `movements` (keyset, running balance), `byLot`, `daily`, `slowMovers`                                                                                                                                                                                                              |
+| upkeep       | `verify(repair)`, `rebuild(variantIds?)`, `onProductEvent`, `movementKind(kind)` (its rule, or null)                                                                                                                                                                                                            |
 
 `stockItem(context, product, stock, { warehouse, documentOf?, onReceived?, onOrder?, supplierName?, term?, labelCode?, fontCss?, texts? })`
 answers a card's stock page (one variant per card, its first):
@@ -352,7 +354,8 @@ movement was entered in it.
 "already_sold", serialId, serialNo, source }`, `source` being the first receipt. Nothing of the
   second batch is written; a returned piece, or one whose issue is reversed, sells again. A piece in
   another warehouse is refused without the reason.
-- **Goods received.** `goods` says every wrong line at once, `INVALID` on `lines.<n>.serials`,
+- **Goods received.** `goods` says every wrong line at once, `INVALID` on `lines.<n>.quantity` (zero, below zero or,
+  with `wholeUnits`, a fraction), `lines.<n>.serials`,
   `lines.<n>.lot` or `lines.<n>.expiresOn`: a serial number per unit, none twice and none in stock;
   a lot for a lot-tracked card, its expiry date when the card expires, never another date than the
   lot has. Each serial number is a movement of its own; every movement is a `receipt` under the
@@ -370,7 +373,9 @@ movement was entered in it.
 - **Reversal.** `reverse(source)` writes the opposite of every standing movement of the source,
   newest first, with the note `İptal`, after refusing a serial number the undo would put in two
   places (`reversalConflicts`) and the shortages under the policy (`reversalShortages`). A source
-  reversed once has nothing left to reverse.
+  reversed once has nothing left to reverse. With `onlyLatest` (a stock count or correction) it is
+  refused, `BLOCKED` with `details.reason` `"superseded"`, while the same card has a newer standing
+  movement of the same source type in the warehouse; `isSuperseded(source)` tells beforehand.
 - **Serial numbers.** In stock or in custody where their movements net one unit (outside scrap);
   else scrapped (their last standing inflow went into scrap), sold, returned, or lost. A state
   recorded with `recordState` holds until the serial moves again.

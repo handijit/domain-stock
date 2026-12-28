@@ -66,6 +66,9 @@ const STOCK_TEXTS = {
       "İptal stoğu eksiye düşürür: {list}. Önce stoğu yerine getirin.",
     reverseSerial:
       "İptal edilemez; seri numarası belgenin bıraktığı yerde değil ya da başka yerde stokta: {list}. Önce bu seri numarasını sonradan hareket ettiren belgeleri iptal edin.",
+    superseded:
+      "{name} için bundan sonra yeni bir kayıt var; geri alınırsa stok yanlış olur. Önce sonraki kaydı geri alın.",
+    wholeQuantity: "{name} tam sayıyla sayılır; miktarı küsuratsız yazın.",
     shortage: "{name} ({place}: {quantity} eksik)",
     shortageLocation: "{code} rafı",
     shortageLot: "{lot} lotu",
@@ -121,6 +124,7 @@ const STOCK_TEXTS = {
     removeUnitMoved: "Hareketlerde kullanılan bir birim kaldırılamaz.",
   },
   goods: {
+    quantity: "Gelen miktar sıfırdan büyük olmalı.",
     serialCount: "Seri takibinde her adet için bir seri no yazın.",
     serialRepeated: "{serial} seri numarası bu girişte iki kez yazılmış.",
     lotRequired: "Lot takibinde lot numarasını yazın.",

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { isStockError } from "../../lib";
 import type { GoodsLineInput, StockError } from "../../lib";
+import { systemUnitId } from "@handijitcom/domain-product/sqlite";
 import { ledgerInvariants } from "../../lib/testing";
 import { lira, openStock, units } from "../support/db";
 import type { TestStock } from "../support/db";
@@ -164,6 +165,48 @@ describe("goods.receive", () => {
     expect(() =>
       t.stock.goods.check([{ ...serial, ...at, serials: ["S8", "S9"] }])
     ).not.toThrow();
+  });
+
+  it("says a quantity that is not above zero on its own line, with a reason of its own", () => {
+    const plain = t.product("FLT");
+    const line = (quantity: number): GoodsLineInput => ({
+      ...plain,
+      warehouseId: main,
+      quantity: units(quantity),
+    });
+    const refused = refusal(() => receive(line(2), line(0), line(-3)));
+    expect(refused).toMatchObject({
+      code: "INVALID",
+      details: { reason: "quantity" },
+      message: "Gelen miktar sıfırdan büyük olmalı.",
+    });
+    expect(refused.fields.map(({ field }) => field)).toEqual([
+      "lines.1.quantity",
+      "lines.2.quantity",
+    ]);
+    expect(rows("SELECT COUNT(*) AS n FROM stock_movement")).toEqual([
+      { n: 0 },
+    ]);
+  });
+
+  it("refuses a fraction of a card counted in whole units, when the engine asks for it", () => {
+    const strict = openStock({ wholeUnits: true });
+    const warehouseId = strict.warehouse("ANA");
+    const piece = strict.product("FLT");
+    const metre = strict.product("HRT", { baseUnitId: systemUnitId("m") });
+    const at = { warehouseId, quantity: units(1.5) };
+    expect(
+      refusal(() => strict.stock.goods.check([{ ...piece, ...at }]))
+    ).toMatchObject({
+      code: "INVALID",
+      details: { reason: "wholeQuantity" },
+      fields: [{ field: "lines.0.quantity" }],
+    });
+    strict.stock.goods.check([{ ...metre, ...at }]);
+    // Without the option a fraction is taken, as it always was.
+    const free = t.product("ESK");
+    t.stock.goods.check([{ ...free, warehouseId: main, quantity: units(1.5) }]);
+    strict.close();
   });
 
   it("refuses another expiry date for a lot instead of losing it", () => {

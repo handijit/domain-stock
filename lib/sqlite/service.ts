@@ -48,6 +48,7 @@ type StockService = {
   };
   readonly post: Ledger["post"];
   readonly reverse: Ledger["reverse"];
+  readonly isSuperseded: Ledger["isSuperseded"];
   readonly reversalShortages: Ledger["reversalShortages"];
   readonly reserve: Ledger["reserve"];
   readonly release: Ledger["release"];
@@ -112,6 +113,7 @@ const createStockService = (
     }),
     post: ledger.post,
     reverse: ledger.reverse,
+    isSuperseded: ledger.isSuperseded,
     reversalShortages: ledger.reversalShortages,
     reserve: ledger.reserve,
     release: ledger.release,

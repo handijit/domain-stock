@@ -43,6 +43,11 @@ type StockServiceOptions = {
    * 1.x shipped. Lots and serial numbers never go below zero, whatever it says.
    */
   negativeStock?: () => NegativeStockPolicy;
+  /**
+   * Whether a card counted in whole units (its unit shows no decimals: `adet`, `takım`) refuses a
+   * fraction (`details.reason` `"wholeQuantity"`). Default false, as before the option.
+   */
+  wholeUnits?: boolean;
   /** The company's time zone for business days; default the company record's, else Istanbul. */
   timeZone?: string;
   /**
@@ -147,6 +152,8 @@ type VariantFacts = {
   serialFormat: SerialFormat;
   /** Whether the card keeps stock (`@handijitcom/domain-product`'s `trackStock`; never a service). */
   trackStock: boolean;
+  /** Whether it is kept in whole units only (`wholeUnits` and a unit without decimals). */
+  wholeUnit: boolean;
 };
 
 /** What every part of the service shares. */
@@ -279,10 +286,12 @@ const makeInternals = (
         issue_rule: IssueRule;
         serial_format: SerialFormat;
         track_stock: number;
+        decimals: number;
       }>(
         `SELECT v.product_id, p.code, p.name, v.sku, p.kind, p.tracking, p.expiry_kind, p.issue_rule, p.serial_format,
-           p.track_stock
+           p.track_stock, u.decimals
          FROM product_variant v JOIN product_product p ON p.id = v.product_id
+         JOIN product_unit u ON u.id = p.base_unit_id
          WHERE v.id = ? AND v.deleted_at IS NULL AND p.deleted_at IS NULL`,
         variantId
       );
@@ -300,6 +309,7 @@ const makeInternals = (
             issueRule: row.issue_rule,
             serialFormat: row.serial_format,
             trackStock: row.track_stock === 1,
+            wholeUnit: options.wholeUnits === true && row.decimals === 0,
           };
     },
   };

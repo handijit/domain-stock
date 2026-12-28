@@ -20,6 +20,7 @@ import type {
   MovementKind,
   MovementSource,
   PostOptions,
+  ReverseOptions,
   Reservation,
   ReserveInput,
   SerialConflict,
@@ -153,8 +154,10 @@ type Ledger = {
   ) => MovementId[];
   readonly reverse: (
     source: MovementSource,
-    options?: PostOptions
+    options?: ReverseOptions
   ) => MovementId[];
+  /** Whether `reverse(source, { onlyLatest: true })` would refuse for a newer movement. */
+  readonly isSuperseded: (source: MovementSource) => boolean;
   readonly reversalShortages: (source: MovementSource) => Shortage[];
   readonly reversalSerialConflicts: (
     source: MovementSource
@@ -321,6 +324,23 @@ const createLedger = (x: Internals, derived: Derived): Ledger => {
         "quantity"
       );
     if (!reversal) belongs(input, facts.productId);
+    // A fraction left over from before may be evened out: only what leaves one is refused.
+    if (
+      !reversal &&
+      facts.wholeUnit &&
+      input.quantity % ONE_UNIT !== 0 &&
+      (onHand(input.variantId) + input.direction * input.quantity) %
+        ONE_UNIT !==
+        0
+    ) {
+      const message = fillText(texts.ledger.wholeQuantity, {
+        name: facts.name,
+      });
+      throw new StockError(message, "INVALID", {
+        fields: [{ field: "quantity", message }],
+        details: { reason: "wholeQuantity" },
+      });
+    }
     const occurredAt = input.occurredAt ?? x.data.now();
     const date = input.date ?? x.dayOf(occurredAt);
     const average = averageCost(input.variantId);
@@ -758,19 +778,43 @@ const createLedger = (x: Internals, derived: Derived): Ledger => {
         sourceLineId: row.source_line_id,
       }));
 
+  /** The card of a source a newer standing movement of the same source type stands over. */
+  const supersededCard = (source: MovementSource): string | undefined =>
+    x.get<{ name: string }>(
+      `SELECT p.name FROM stock_movement m
+         JOIN stock_movement n ON n.variant_id = m.variant_id AND n.warehouse_id = m.warehouse_id
+           AND n.source_type = m.source_type AND n.source_id <> m.source_id
+           AND (n.created_at, n.id) > (m.created_at, m.id)
+         JOIN product_variant v ON v.id = m.variant_id JOIN product_product p ON p.id = v.product_id
+        WHERE m.source_type = ? AND m.source_id = ? AND m.reverses_id IS NULL AND n.reverses_id IS NULL
+          AND NOT EXISTS (SELECT 1 FROM stock_movement r WHERE r.reverses_id IN (m.id, n.id))
+        LIMIT 1`,
+      source.type,
+      source.id
+    )?.name;
+
   /**
    * Writes the opposite of every standing movement of a source, newest first (cancelling an
    * approved document): a costed inbound movement taken back also takes its cost out of the
    * average, and the reversal carries that cost, so the value it removes is the value it added.
    * First a serial number the undo would put in two places, then what it would take below zero
-   * under the negative stock policy, is refused (nothing is written then). Answers the ids of the
+   * under the negative stock policy, is refused (nothing is written then); with `onlyLatest`,
+   * before both, a source a newer one of its type stands over. Answers the ids of the
    * reversing movements.
    */
   const reverse = (
     source: MovementSource,
-    options: PostOptions = {}
+    options: ReverseOptions = {}
   ): MovementId[] =>
     x.data.transaction(() => {
+      const over =
+        options.onlyLatest === true ? supersededCard(source) : undefined;
+      if (over !== undefined)
+        throw new StockError(
+          fillText(texts.ledger.superseded, { name: over }),
+          "BLOCKED",
+          { details: { reason: "superseded" } }
+        );
       const conflicts = reversalSerialConflicts(source);
       if (conflicts.length > 0)
         throw new StockError(
@@ -1045,6 +1089,7 @@ const createLedger = (x: Internals, derived: Derived): Ledger => {
   return {
     post,
     reverse,
+    isSuperseded: (source) => supersededCard(source) !== undefined,
     reversalShortages,
     reversalSerialConflicts,
     available,

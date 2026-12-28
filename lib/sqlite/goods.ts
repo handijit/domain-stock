@@ -17,7 +17,7 @@ import type { Lots } from "./lots";
 /** Goods received: the stock half of a goods receipt; the document half is the engine's. */
 type Goods = {
   /**
-   * Refuses lines `receive` would refuse for their serial numbers, lots and expiry dates, before
+   * Refuses lines `receive` would refuse for their quantities, serial numbers, lots and expiry dates, before
    * the engine makes a document of them. The fields are `lines.<index>.<field>`.
    */
   readonly check: (lines: readonly GoodsLineInput[]) => void;
@@ -70,7 +70,16 @@ const createGoods = (
         .map((serial) => serial.trim())
         .filter((serial) => serial !== "");
       const lot = (line.lot ?? "").trim();
-      if (facts.tracking === "serial") {
+      const isPositive =
+        Number.isSafeInteger(line.quantity) && line.quantity > 0;
+      if (!isPositive) issue("quantity", "quantity", texts.goods.quantity);
+      else if (facts.wholeUnit && line.quantity % ONE_UNIT !== 0)
+        issue(
+          "quantity",
+          "wholeQuantity",
+          fillText(texts.ledger.wholeQuantity, { name: facts.name })
+        );
+      else if (facts.tracking === "serial") {
         if (serials.length * ONE_UNIT !== line.quantity)
           issue("serials", "serialCount", texts.goods.serialCount);
         for (const serial of serials) {
